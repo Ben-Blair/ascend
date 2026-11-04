@@ -60,13 +60,14 @@ export default function App() {
   useEffect(() => {
     if (!models) return
     const engine = new Engine(models, canvasRef.current!,
-      () => (photo ? imgRef.current : videoRef.current), { mirror: !photo })
+      () => (photo ? imgRef.current : videoRef.current), { mirror: !photo, still: !!photo })
     engineRef.current = engine
     engine.start()
     const id = setInterval(() => {
       const snap = engine.snapshot()
       setPeople(snap)
       setFps(engine.fps)
+      if (photo) setStatus(engine.status)
       if (recordingRef.current) {
         // Study log: numbers only, never pixels.
         logRef.current.push({ t: Math.round(performance.now()), fps: engine.fps, people: snap.map((p) => ({
@@ -166,7 +167,7 @@ export default function App() {
             <div className="empty">{photo ? 'No face found in this photo.' : 'Look at the camera, or upload a photo.'}</div>
           )}
           {people.map((p) => (
-            <PersonCard key={p.id} p={p} showId={people.length > 1} onToggleSex={() => toggleSex(p)}
+            <PersonCard key={p.id} p={p} showId={people.length > 1} still={!!photo} onToggleSex={() => toggleSex(p)}
               onRescan={() => engineRef.current?.rescan(p.id)} />
           ))}
         </aside>

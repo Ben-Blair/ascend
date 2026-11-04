@@ -22,6 +22,8 @@ export interface Track {
   /** The scan result: per-feature medians over the scan. Fixed until a rescan, so the score doesn't jitter. */
   locked: { features: Features; cnn: number; pMale: number } | null
   lastCnn: number
+  /** Frames and crop samples this track needs before it locks. */
+  need: { frames: number; crops: number }
 }
 
 /** A scan collects this many frontal frames (~2 s) and crop samples before the result locks. */
@@ -64,7 +66,7 @@ function medianFeatures(rows: Features[]): Features {
 /** Scan progress 0–1 (1 = locked). */
 export function scanProgress(t: Track): number {
   if (t.locked) return 1
-  return Math.min(t.frames.length / SCAN_FRAMES, t.crops.length / SCAN_CROPS)
+  return Math.min(t.frames.length / t.need.frames, t.crops.length / t.need.crops)
 }
 
 export interface Detection { landmarks: NormalizedLandmark[]; box: Box; yaw: number; pitch: number; metrics: Features }
@@ -73,6 +75,10 @@ export interface Detection { landmarks: NormalizedLandmark[]; box: Box; yaw: num
 export class FaceTracker {
   tracks: Track[] = []
   private nextId = 1
+  /** Still image: every frame is identical, so one frame and one CNN sample are a full scan. */
+  private still: boolean
+
+  constructor(still = false) { this.still = still }
 
   update(dets: Detection[], now: number): Track[] {
     const pairs: [number, number, number][] = []
@@ -88,7 +94,8 @@ export class FaceTracker {
       if (usedD.has(di)) return
       const t: Track = { id: this.nextId++, box: d.box, displayBox: d.box,
         boxFilters: [0, 1, 2, 3].map(() => new OneEuro(0.8, 0.015)), landmarks: d.landmarks, yaw: d.yaw, pitch: d.pitch,
-        frontal: false, lastSeen: now, frames: [], crops: [], locked: null, lastCnn: 0 }
+        frontal: false, lastSeen: now, frames: [], crops: [], locked: null, lastCnn: 0,
+        need: this.still ? { frames: 1, crops: 1 } : { frames: SCAN_FRAMES, crops: SCAN_CROPS } }
       this.apply(t, d, now)
       this.tracks.push(t)
     })
@@ -102,19 +109,19 @@ export class FaceTracker {
     t.displayBox = { x: fx.filter(d.box.x, now), y: fy.filter(d.box.y, now), w: fw.filter(d.box.w, now), h: fh.filter(d.box.h, now) }
     t.frontal = Math.abs(d.yaw) < MAX_YAW && Math.abs(d.pitch) < MAX_PITCH
     if (!t.frontal || t.locked) return
-    if (t.frames.length < SCAN_FRAMES) t.frames.push(d.metrics)
+    if (t.frames.length < t.need.frames) t.frames.push(d.metrics)
     this.tryLock(t)
   }
 
   addCrop(t: Track, appearance: Features, cnn: number, pMale: number, now: number) {
     t.lastCnn = now
     if (t.locked) return
-    if (t.crops.length < SCAN_CROPS) t.crops.push({ appearance, cnn, pMale })
+    if (t.crops.length < t.need.crops) t.crops.push({ appearance, cnn, pMale })
     this.tryLock(t)
   }
 
   private tryLock(t: Track) {
-    if (t.frames.length < SCAN_FRAMES || t.crops.length < SCAN_CROPS) return
+    if (t.frames.length < t.need.frames || t.crops.length < t.need.crops) return
     t.locked = {
       features: { ...medianFeatures(t.frames), ...medianFeatures(t.crops.map((c) => c.appearance)) },
       cnn: median(t.crops.map((c) => c.cnn)),

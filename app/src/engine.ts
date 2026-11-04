@@ -1,15 +1,17 @@
-import type { FaceLandmarker } from '@mediapipe/tasks-vision'
+import type { Classifications, FaceLandmarker, NormalizedLandmark } from '@mediapipe/tasks-vision'
 import { loadMogNet, type MogNet } from './model/mognet'
 import { APPEAR_SIZE, appearanceCrop, computeAppearance } from './scoring/appearance'
 import { analyzeFace, cropBox, type ShapeModel, type Vec3 } from './scoring/metrics'
 import { glowUpPlan, type GlowUpModel, type GlowUpPlan } from './scoring/glowup'
 import { rate, type FusionModel, type GeoModel, type Rating, type Sex } from './scoring/scoring'
 import { drawFrame, type DrawOptions } from './ui/draw'
-import { createLandmarker } from './vision/landmarker'
+import { createLandmarker, detectAllFaces } from './vision/landmarker'
 import { FaceTracker, landmarkBox, scanProgress, type Detection, type Track } from './vision/tracker'
 
 const BASE = import.meta.env.BASE_URL
 const CNN_INTERVAL_MS = 120
+// Photos need a detector that takes one image at a time and many faces per tile; made on first use.
+let imageLandmarker: Promise<FaceLandmarker> | null = null
 
 export interface PersonSnapshot {
   id: number
@@ -46,11 +48,15 @@ export class Engine {
   ratings = new Map<number, Rating>()
   sexOverride = new Map<number, Sex>()
   fps = 0
+  /** Progress message while a photo is being searched for faces ('' when idle). */
+  status = ''
   private raf = 0
   private lastTs = -1
   private cnnBusy = false
   private lastCnnRun = 0
   private frameTimes: number[] = []
+  private photoSrc: HTMLImageElement | null = null
+  private photoDets: Detection[] | null = null
   private appearCtx = new OffscreenCanvas(APPEAR_SIZE, APPEAR_SIZE).getContext('2d', { willReadFrequently: true })!
 
   private models: Models
@@ -64,6 +70,8 @@ export class Engine {
     this.canvas = canvas
     this.getSource = getSource
     this.opts = opts
+    // A photo doesn't move, so one frame and one CNN sample give the same medians as a full scan.
+    this.tracker = new FaceTracker(!!opts.still)
   }
 
   start() {
@@ -85,18 +93,22 @@ export class Engine {
     let now = performance.now()
     if (now <= this.lastTs) now = this.lastTs + 1
     this.lastTs = now
-    const res = this.models.landmarker.detectForVideo(src, now)
-
-    const dets: Detection[] = res.faceLandmarks.map((lm, i) => {
-      const { metrics, pose } = analyzeFace(lm, w, h, this.models.template, this.models.shape)
-      for (const c of res.faceBlendshapes?.[i]?.categories ?? []) {
-        if (c.categoryName !== '_neutral') metrics[`bs_${c.categoryName}`] = c.score
+    let dets: Detection[]
+    if (isVideo) {
+      const res = this.models.landmarker.detectForVideo(src, now)
+      dets = res.faceLandmarks.map((lm, i) => this.toDetection(lm, res.faceBlendshapes?.[i], w, h))
+    } else {
+      if (this.photoSrc !== src) this.findFaces(src, w, h)
+      if (!this.photoDets) {
+        drawFrame(this.canvas.getContext('2d')!, src, w, h, [], this.ratings, this.opts)
+        return
       }
-      return { landmarks: lm, box: landmarkBox(lm, w, h), yaw: pose.yaw, pitch: pose.pitch, metrics }
-    })
+      dets = this.photoDets
+    }
     const visible = this.tracker.update(dets, now)
 
-    if (!this.cnnBusy && now - this.lastCnnRun > CNN_INTERVAL_MS) {
+    const interval = this.opts.still ? 0 : CNN_INTERVAL_MS
+    if (!this.cnnBusy && now - this.lastCnnRun > interval) {
       const t = this.tracker.nextForCnn(now)
       if (t) this.runCnn(t, src, w, h, now)
     }
@@ -112,6 +124,32 @@ export class Engine {
     this.frameTimes.push(now)
     while (this.frameTimes.length && now - this.frameTimes[0] > 1000) this.frameTimes.shift()
     this.fps = this.frameTimes.length
+  }
+
+  private toDetection(lm: NormalizedLandmark[], bs: Classifications | undefined, w: number, h: number): Detection {
+    const { metrics, pose } = analyzeFace(lm, w, h, this.models.template, this.models.shape)
+    for (const c of bs?.categories ?? []) {
+      if (c.categoryName !== '_neutral') metrics[`bs_${c.categoryName}`] = c.score
+    }
+    return { landmarks: lm, box: landmarkBox(lm, w, h), yaw: pose.yaw, pitch: pose.pitch, metrics }
+  }
+
+  /** Tiled search of a still photo (finds small, distant faces too); runs once per photo. */
+  private async findFaces(src: HTMLImageElement, w: number, h: number) {
+    this.photoSrc = src
+    this.photoDets = null
+    this.status = 'Finding faces…'
+    try {
+      imageLandmarker ??= createLandmarker(30, 'IMAGE')
+      const lmk = await imageLandmarker
+      const hits = await detectAllFaces(lmk, src, w, h, (p) => { this.status = `Finding faces… ${Math.round(p * 100)}%` })
+      if (this.photoSrc !== src) return
+      this.photoDets = hits.map((f) => this.toDetection(f.landmarks, f.blendshapes, w, h))
+      this.status = ''
+    } catch (e) {
+      console.error('[MogScan] face search failed', e)
+      if (this.photoSrc === src) { this.photoDets = []; this.status = 'Face search failed on this photo.' }
+    }
   }
 
   private runCnn(t: Track, src: CanvasImageSource, w: number, h: number, now: number) {

@@ -1,7 +1,11 @@
 import type { Rating } from '../scoring/scoring'
 import { scanProgress, type Track } from '../vision/tracker'
 
-export interface DrawOptions { mirror: boolean }
+export interface DrawOptions {
+  mirror: boolean
+  /** Still photo: no live scan, so labels say 'Scoring…' / 'Turned away' instead of camera prompts. */
+  still?: boolean
+}
 
 const LINE = 'rgba(255,255,255,0.75)'
 const TRACK_BG = 'rgba(255,255,255,0.18)'
@@ -24,11 +28,14 @@ export function drawFrame(ctx: CanvasRenderingContext2D, source: CanvasImageSour
   ctx.drawImage(source, 0, 0, w, h)
   ctx.restore()
 
-  const unit = Math.max(1, Math.min(w, h) / 720)
+  const frameUnit = Math.max(1, Math.min(w, h) / 720)
   const many = tracks.length > 1
+  // In a crowd, size each label to its face so neighbours don't bury each other, and drop the tier word.
+  const crowd = tracks.length > 12
   for (const t of tracks) {
     const r = ratings.get(t.id)
     const box = t.displayBox
+    const unit = Math.max(0.5, Math.min(frameUnit, box.w / 45))
     const bx = opts.mirror ? w - box.x - box.w : box.x
     const pad = box.w * 0.12
     // Keep the frame and its label inside the canvas (photos are often cropped tight to the face).
@@ -44,10 +51,10 @@ export function drawFrame(ctx: CanvasRenderingContext2D, source: CanvasImageSour
       pill(ctx, x0 + bw / 2, y0 - 10 * unit, [
         { text: prefix, color: 'rgba(255,255,255,0.6)', weight: 500 },
         { text: r.psl.toFixed(1), color: tierColor(r.psl), weight: 600 },
-        { text: `  ${r.tier}`, color: 'rgba(255,255,255,0.85)', weight: 500 },
+        ...(crowd ? [] : [{ text: `  ${r.tier}`, color: 'rgba(255,255,255,0.85)', weight: 500 }]),
       ], 15 * unit)
     } else {
-      const msg = t.frontal ? 'Hold still' : 'Face the camera'
+      const msg = opts.still ? (t.frontal ? 'Scoring…' : 'Turned away') : (t.frontal ? 'Hold still' : 'Face the camera')
       pill(ctx, x0 + bw / 2, y0 - 10 * unit, [{ text: prefix + msg, color: 'rgba(255,255,255,0.85)', weight: 500 }], 13 * unit)
       // Scan progress along the bottom edge.
       const p = scanProgress(t)

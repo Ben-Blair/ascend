@@ -180,12 +180,25 @@ function Technical({ r }: { r: Rating }) {
   )
 }
 
-export function PersonCard({ p, showId, onToggleSex, onRescan }: {
-  p: PersonSnapshot; showId: boolean; onToggleSex: () => void; onRescan: () => void
+export function PersonCard({ p, showId, still = false, onToggleSex, onRescan }: {
+  p: PersonSnapshot; showId: boolean
+  /** Uploaded photo: there is no live scan to prompt for, so explain instead. */
+  still?: boolean
+  onToggleSex: () => void; onRescan: () => void
 }) {
   const [view, setView] = useState<'summary' | 'plan' | 'measurements' | 'technical'>('summary')
   const r = p.rating
   const id = showId ? <span className="pid">{p.id}</span> : null
+  if (!r && still) {
+    return (
+      <article className="card pending">
+        <header>{id}<span>{p.frontal ? 'Scoring' : 'Turned away'}</span></header>
+        {p.frontal && <div className="progress"><span style={{ width: `${p.progress * 100}%` }} /></div>}
+        <p className="hint">{p.frontal ? 'Measuring this face…'
+          : 'This face is turned too far from the camera to score reliably. Try a photo where they face the camera.'}</p>
+      </article>
+    )
+  }
   if (!r) {
     return (
       <article className="card pending">
