@@ -70,7 +70,7 @@ const ACTIONS: Action[] = [
       jaw_definition: 'Your jaw shadow is soft: losing even a little facial fat sharpens it more than anything else.',
       cheek_hollow: 'Your cheeks read full: leaning out is what creates the hollow under the cheekbone.' } },
   { id: 'brows', title: 'Fill in your brows',
-    how: 'Brow pencil or tinted gel in hair-like strokes, or a professional brow tint. Fuller, darker brows frame the eyes.',
+    how: 'Brow pencil or tinted gel in hair-like strokes, or a professional brow tint. Darker, more defined brows frame the eyes.',
     features: ['brow_contrast', 'brow_thickness'],
     tips: { brow_contrast: 'Your brows are lighter than your skin tone needs: go one shade darker than your hair with a tinted gel.',
       brow_thickness: 'Your brows are thin: fill the lower edge with hair-like strokes to make them look thicker and lower.' } },
@@ -179,6 +179,9 @@ export function glowUpPlan(r: Rating, sex: Sex, geo: GeoModel, fusion: FusionMod
     }
     if (!c) continue
     if (c.success < cal.minSuccess || c.meanPsl <= 0) { failed.push(a.title); continue }
+    // Only suggest it when this person's own measurements show a weak spot it addresses; otherwise the
+    // gain is just the population-average CNN effect and the advice is generic.
+    if (!reasons.length) continue
     const changed = { ...values }
     for (const [n, d] of Object.entries(c.featureDelta)) if (n in changed) changed[n] += d
     const geoDelta = geometric(changed, sex, geo, fusion.scoreStd).score - base
