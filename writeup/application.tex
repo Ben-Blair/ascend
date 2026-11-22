@@ -5,6 +5,7 @@
 \usepackage{xcolor}
 \usepackage{tabularx}
 \usepackage{enumitem}
+\usepackage{url}
 
 % All numbers are generated from training/out/*.json and study/out/*.json by training/make_figures.py.
 \input{generated/numbers.tex}
@@ -12,12 +13,16 @@
 
 \definecolor{todo}{HTML}{C0392B}
 \newcommand{\pending}[1]{\textcolor{todo}{\textbf{[#1]}}}
-\newcommand{\studyval}[1]{\ifdefined\studyPending\pending{run study}\else#1\fi}
+\newcommand{\studyval}[1]{\ifdefined\studyPending(in progress)\else#1\fi}
+% Product links (update after deploying)
+\newcommand{\liveURL}{\url{https://LIVEURL}}
+\newcommand{\repoURL}{\url{https://github.com/Ben-Blair/mogscan}}
 
 \settopmatter{printacmref=false}
 \renewcommand\footnotetextcopyrightpermission[1]{}
 \pagestyle{plain}
 
+\emergencystretch=1.5em
 \begin{document}
 
 \title{MogScan: Real-Time, Multi-Person, Explainable Facial-Aesthetics Scoring on a Commodity Webcam}
@@ -45,8 +50,12 @@ measurements, \nShape{} whole-face shape features, \nPixel{} skin, colouring, ha
 the pixels, and \nExpression{} expression blendshapes. It then combines an explainable, sign-constrained
 ridge model over all of them with a fine-tuned MobileNetV3. On the official SCUT-FBP5500 60/40 split, our fused model reaches Pearson $r=\fusedR$ against
 the mean of 60 human raters. That is higher than the dataset's published ResNeXt-50 baseline ($r=0.8777$), and the model
-runs in real time in a browser tab. We also report subgroup bias, which ``looksmax rules'' do and do not
-match human ratings, and a user study with \studyval{\studyN} participants.
+runs in real time in a browser tab. Each person also gets a glow-up plan of non-surgical actions whose effect
+was measured by simulating them on 300 held-out photos, and an opt-in \emph{Shop this plan} step in which a
+generative model (Google Gemini) turns the plan and the person's measurements, never the photo, into personal
+explanations and product picks linked to Amazon, which is also our revenue model. We report subgroup bias,
+which ``looksmax rules'' do and do not match human ratings, and our user-study design. The app is live at
+\liveURL.
 \end{abstract}
 
 \maketitle
@@ -60,9 +69,10 @@ match human ratings, and a user study with \studyval{\studyN} participants.
     \fbox{\parbox[c][4.2cm][c]{0.95\linewidth}{\centering\pending{Insert figures/hero.png: MogScan screenshot
     of one consenting person with the card showing}}}%
   }
-  \caption{MogScan scoring a live USB-webcam feed. After a two-second scan the face gets a locked PSL score
-  and tier. The side card shows four pillar sub-scores and the top three strengths and things to improve;
-  every measurement, next to the average of the top-20\%-rated faces, and every model weight are one click away.}
+  \caption{MogScan scoring a face. After a two-second scan the face gets a locked PSL score
+  and tier. The side card shows four pillar sub-scores, the top three strengths and things to improve, and the
+  person's measured ``potential'' if they follow the glow-up plan. Every measurement and every model weight is
+  one click away. (Demo images in this paper are AI-generated, public-domain faces of people who do not exist.)}
   \Description{Screenshot of the MogScan web app with face boxes, PSL scores and feature cards.}
   \label{fig:teaser}
 \end{figure}
@@ -97,6 +107,8 @@ uploaded photo. Every face in view is scored live (Figure~\ref{fig:teaser}). For
   \item a \textbf{glow-up plan}: non-surgical actions (skincare, contouring the jawline, filling in brows,
         grooming, losing facial puffiness, \dots) ranked by the score gain the model predicts for this face, each
         with a predicted score, plus an overall ``potential'' score (\S\ref{sec:glowup});
+  \item \textbf{Shop this plan} (opt-in): Gemini writes a short explanation of each plan step tied to the
+        person's numbers and picks product types, which become Amazon links (\S\ref{sec:shop});
   \item five \textbf{pillar sub-scores} modelled on the looksmax community's breakdown (Harmony, Dimorphism,
         Angularity/leanness, Softmax, Expression);
   \item all \textbf{\nFeatures{} inputs} on demand, grouped, each with its value, its learned weights and its
@@ -104,7 +116,9 @@ uploaded photo. Every face in view is scored live (Figure~\ref{fig:teaser}). For
 \end{itemize}
 The interface is deliberately minimal. There is no competitive mode, ranking or leaderboard: if several
 people are in view, each is scored on their own. Study builds add a Record button that exports an anonymized
-numeric session log for our user study. Nothing leaves the device.
+numeric session log for our user study. Scanning happens entirely on the device; no image ever leaves it.
+Only if the user presses \emph{Shop this plan} are the plan's action names and measurements (a few numbers)
+sent to our server and on to Gemini.
 
 \paragraph{Contributions.}
 \begin{enumerate}[leftmargin=*,nosep]
@@ -116,7 +130,11 @@ numeric session log for our user study. Nothing leaves the device.
         \nGroups{} feature groups adds.
   \item An evaluation on SCUT-FBP5500: accuracy against human raters, subgroup bias, and a
         data-driven check of popular looksmax rules.
-  \item Evidence from real users: a usability and value study (\S\ref{sec:study}).
+  \item A grounded use of generative AI: the LLM never judges the face; it only explains and shops for
+        actions that the measured pipeline already chose, with validated, schema-constrained output
+        (\S\ref{sec:shop}).
+  \item A user-study protocol and instrumentation (SUS, NPS, Likert items, on-device session logs) that turns
+        participant data into every number in this paper automatically (\S\ref{sec:study}).
 \end{enumerate}
 
 % ---------------------------------------------------------------------------------------------------
@@ -125,6 +143,10 @@ numeric session log for our user study. Nothing leaves the device.
 
 \paragraph{Describe what your company does in 50 characters or less.}
 Private, explainable face ratings, live.
+
+\paragraph{One-liner.}
+MogScan tells you, privately and live, how a face-rating panel would score your face, exactly \emph{why},
+and what to do (and buy) to improve it.
 
 \paragraph{What is your company going to make?}
 A camera-or-photo product that rates a face in real time and explains the score with \nFeatures{} measured
@@ -142,8 +164,7 @@ uploaded'' free for us to offer and costly for server-based competitors to match
 (a) 18--25-year-olds in the looksmaxxing community, who already pay \$4--\$10 per week for selfie
 raters~\cite{hyscaler2026looksmax,appstore2026looksmaxpsl}; (b) people tracking the effect of grooming,
 skin care or weight loss on their face. Evidence from our own study is in \S\ref{sec:study}:
-SUS \studyval{\susMean}, NPS \studyval{\npsScore}, \studyval{\agreePillars}\% found the sub-scores useful,
-and \studyval{\payPct}\% said they would pay for an extended version.
+our study measures usability (SUS), perceived accuracy and usefulness, wellbeing impact and willingness to pay.
 
 \paragraph{Who are your competitors? What do you understand that they don't?}
 See Table~\ref{tab:competitors}. Our insight is that \emph{explanations are the product}. Users do not
@@ -152,15 +173,58 @@ only earn trust if they agree with the evidence, so we validate the score agains
 the explanation model so that its signs cannot contradict the data (\S\ref{sec:geo}).
 
 \paragraph{How will you make money?}
-Free live web app, including the glow-up plan, as the acquisition channel. \textbf{MogScan Pro} at
-\$4.99/month adds history, progress tracking against the plan, and a side-profile scan.
-That is cheaper than the \$4--\$10 \emph{per week} the incumbents
-charge~\cite{hyscaler2026looksmax}. Our marginal compute cost per user is close to zero because inference
-runs on the user's device.
+Two revenue streams. (1) \textbf{Affiliate commerce}, live today: every product in \emph{Shop this plan} is an
+Amazon link carrying our Associates tag, so we earn a commission (typically a few percent for beauty and
+grooming products~\cite{amazon2026associates}) when someone buys what their plan recommends, at no cost to them.
+Revenue is tied to helping the user act on the plan rather than to keeping them anxious and subscribed. (2)
+\textbf{MogScan Pro} at \$4.99/month (planned) adds history, progress tracking against the plan, and a
+side-profile scan, cheaper than the \$4--\$10 \emph{per week} the incumbents
+charge~\cite{hyscaler2026looksmax}. Costs are close to zero: scanning runs on the user's device, and one Gemini
+Flash-Lite call per opt-in shopping request costs a fraction of a cent.
 
 \paragraph{Traction so far.}
-Working product (this paper), an accuracy result above the dataset's published baseline, and a user study
-with \studyval{\studyN} participants (\S\ref{sec:study}).
+A deployed, working product that anyone can try at \liveURL; an accuracy result above the dataset's published
+baseline ($r=\fusedR$); a glow-up plan whose predictions were measured on 300 held-out faces; and a running
+user study (\S\ref{sec:study}). We are reporting usage and study results only once they are collected; we do not
+estimate them.
+
+\paragraph{Product demo.}
+Try it: \liveURL{} (Chrome or Edge on a laptop; allow the camera or click \emph{Upload photo}). Code:
+\repoURL. Demo video: \texttt{MogScan\_Demo.mp4}, submitted with this document. Screenshots:
+Figure~\ref{fig:teaser} (one face, card and potential), Figure~\ref{fig:group} (several faces in one photo),
+Figure~\ref{fig:plan} (glow-up plan) and Figure~\ref{fig:shop} (Shop this plan).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/group.png}
+\caption{Several people in one photo: every face gets its own label and card; there is no ranking between them.}
+\Description{Screenshot with three faces, each labelled with a PSL score and tier.}
+\label{fig:group}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/plan.png}
+\caption{Glow-up plan. Each step shows the person's measurement next to the top-rated average, a personal tip,
+the predicted score after the step, and the share of 300 test faces whose real score rose when it was simulated.}
+\Description{Screenshot of the glow-up plan.}
+\label{fig:plan}
+\end{figure}
+
+\paragraph{Why is this better than just asking ChatGPT or Gemini?}
+A general chatbot asked to ``rate my face'' (i) needs the photo uploaded to a server; (ii) produces a number that
+is not calibrated against human raters and changes from one try to the next; (iii) cannot measure anything, so its
+``canthal tilt'' or ``jaw width'' comments are guesses; and (iv) invents advice whose effect nobody has tested.
+MogScan measures 143 features on-device from a 478-point mesh, scores with models validated at $r=\fusedR$
+against 60 raters, gives the same answer on the same face, and only recommends actions that raised the real score
+on most of 300 test faces. We use generative AI where it is strong (turning measured, tested results into plain
+language and finding products) and not where it is weak (judging a face).
+
+\paragraph{Team.}
+Ben Blair and Cyril Sokolov, two students in the Fall 2026 AI course. As a two-person team we covered
+the whole stack ourselves: the training pipeline and models, the browser app, the generative shopping step, user
+research and the pitch. We are in the 18--25 age group the market is concentrated in, so we can recruit early
+users from our own networks.
 
 \paragraph{What is the biggest risk?}
 Ethical and reputational harm: body-image damage, use on minors, and rating people without consent (\S\ref{sec:ethics}).
@@ -176,16 +240,17 @@ release needs a model retrained on licensed or self-collected ratings.
 \caption{Competitors and alternatives. Prices come from public listings and third-party reports (Oct.\ 2026) and vary by region and listing.}
 \label{tab:competitors}
 \small
-\begin{tabularx}{\textwidth}{@{}lXXXXX@{}}
+\begin{tabularx}{\textwidth}{@{}lXXXXXX@{}}
 \toprule
- & \textbf{Omoggle}~\cite{omoggle2026site,dexerto2026omoggle} & \textbf{UMAX / LooksMax AI}~\cite{plisio2026looksmax,hyscaler2026looksmax} & \textbf{PSL rating apps}~\cite{appstore2026looksmaxpsl,bark2026psl} & \textbf{Qoves Studio}~\cite{switchtools2026qoves} & \textbf{MogScan (ours)} \\
+ & \textbf{Omoggle}~\cite{omoggle2026site,dexerto2026omoggle} & \textbf{UMAX / LooksMax AI}~\cite{plisio2026looksmax,hyscaler2026looksmax} & \textbf{PSL rating apps}~\cite{appstore2026looksmaxpsl,bark2026psl} & \textbf{Qoves Studio}~\cite{switchtools2026qoves} & \textbf{ChatGPT / Gemini (ask directly)} & \textbf{MogScan (ours)} \\
 \midrule
-Input & Live webcam, 1v1 with a stranger & One selfie & One selfie & Uploaded photos & Live webcam (up to 6 faces) \textbf{or} photo upload \\
-Output & 0--10 score, win/loss, ELO rank & Overall + sub-scores (jaw, skin, \dots) & PSL score + tier & Written report & PSL, tier, percentile, 5 pillar sub-scores, \nFeatures{} measured inputs with weights and PSL effect \\
-Explanation & Mentions symmetry, canthal tilt, jaw; none shown per user & Category scores & Category scores & Human-written analysis & Per-feature attribution from a validated, sign-constrained model \\
-Validated vs.\ human raters & Not reported; reportedly sensitive to angle and props & Not reported & Not reported & Not reported & Pearson $r=\fusedR$ on a held-out test split \\
-Privacy & Claims on-device & Server upload & Server upload & Server upload & On-device, nothing stored \\
-Price & Free & $\approx$\$4--10 / week & Subscription & $\approx$\$20--200 one-time & Free; Pro \$4.99 / month (planned) \\
+Input & Live webcam, 1v1 with a stranger & One selfie & One selfie & Uploaded photos & One uploaded photo & Live webcam (multi-face) \textbf{or} photo upload \\
+Output & 0--10 score, win/loss, ELO rank & Overall + sub-scores (jaw, skin, \dots) & PSL score + tier & Written report & Free-text opinion, varies per try & PSL, tier, percentile, 5 pillar sub-scores, \nFeatures{} measured inputs with weights and PSL effect \\
+Explanation & Mentions symmetry, canthal tilt, jaw; none shown per user & Category scores & Category scores & Human-written analysis & Plausible text, nothing measured & Per-feature attribution from a validated, sign-constrained model \\
+Improvement advice & None & Generic tips & Generic tips & Written & Generic, untested & Actions tested on 300 faces, with predicted gain and product picks \\
+Validated vs.\ human raters & Not reported; reportedly sensitive to angle and props & Not reported & Not reported & Not reported & Not reported & Pearson $r=\fusedR$ on a held-out test split \\
+Privacy & Claims on-device & Server upload & Server upload & Server upload & Server upload & On-device; no image ever leaves it \\
+Price & Free & $\approx$\$4--10 / week & Subscription & $\approx$\$20--200 one-time & Free / \$20 per month & Free (affiliate revenue); Pro \$4.99 / month (planned) \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -200,7 +265,9 @@ and dozens of PSL raters) show strong demand, but they put results behind paywal
 photos~\cite{plisio2026looksmax,hyscaler2026looksmax,appstore2026looksmaxpsl}. A parental-monitoring review
 rates PSL apps 18+ and warns about obsessive checking~\cite{bark2026psl}; we take that seriously in
 \S\ref{sec:ethics}. Qoves Studio sells human-written facial-aesthetics reports at a much higher price
-point~\cite{switchtools2026qoves}.
+point~\cite{switchtools2026qoves}. Finally, anyone can upload a selfie to a general-purpose chatbot and ask
+for a rating. That is MogScan's most important alternative, and the YC answers above explain why we do not
+think it is a substitute.
 
 \subsection{Research}
 \textbf{Facial beauty prediction (FBP).} Early work regressed attractiveness on hand-crafted geometric
@@ -257,9 +324,11 @@ proposed~\cite{danner2021ethically}. We report per-subgroup error in Table~\ref{
 \draw[arr] (cnn) -- node[above, font=\scriptsize] {score, P(male)} (fuse);
 \draw[arr] (geo) -- node[right, font=\scriptsize] {score} (fuse);
 \draw[arr] (fuse) -- (ui);
+\node[box, fill=gray!10, dashed] (gem) at (16.5,0) {\texttt{/api/plan} $\rightarrow$ Gemini\\\scriptsize opt-in; numbers only};
+\draw[arr, dashed] (ui) -- node[right, font=\scriptsize] {plan} (gem);
 \begin{scope}[on background layer]
   \node[draw=gray, dotted, rounded corners, fit=(cam)(geo)(crop)(ui), inner sep=5pt,
-        label={[font=\scriptsize\itshape, anchor=south west]north west:in the browser, on-device}] (web) {};
+        label={[font=\scriptsize\itshape, anchor=south west]north west:in the browser, on-device (Gemini box: serverless, opt-in)}] (web) {};
 \end{scope}
 \node[draw, dashed, rounded corners=2pt, fill=gray!10, font=\footnotesize, inner sep=4pt, anchor=north west]
   at ([yshift=-3mm]web.south west) {Offline (Python): SCUT-FBP5500 $\rightarrow$ same landmarks \& metrics
@@ -455,6 +524,36 @@ simulated on a photo, so they appear separately, without a prediction, and only 
 point to them. Structural weaknesses (for example nose width) are named as not covered, because the plan never
 suggests surgery, injectables or UV tanning.
 
+\subsection{Generative AI: Shop this plan}
+\label{sec:shop}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/shop.png}
+\caption{\emph{Shop this plan}. Each tested plan step gets a short explanation tied to the person's numbers and
+1--3 product types linked to Amazon search with our Associates tag, plus the affiliate disclosure.}
+\Description{Screenshot of the Shop this plan panel.}
+\label{fig:shop}
+\end{figure}
+The glow-up plan tells people \emph{what} to do; the natural next question is ``what should I buy?''. Below the
+plan, an opt-in \emph{Shop this plan} button (Figure~\ref{fig:shop}) calls a Vercel serverless function
+(\texttt{app/api/plan.ts}). The request holds only the plan's action identifiers and titles, the person's sex
+and PSL, and for each action up to three measurements (label, the person's value, the top-rated value), for
+example ``Brow contrast: you 0.12, top-rated 0.25''. No image, landmark or pixel statistic is sent. The function
+prompts Gemini (\texttt{gemini-3.5-flash-lite} by default, configurable) to write, for each action, one or two
+sentences linking the action to those numbers and to choose 1--3 \emph{generic} product types (no brands) with
+a short Amazon search query, using Gemini's JSON mode with a response schema. The prompt restricts it to
+over-the-counter cosmetics, skincare and grooming tools and forbids medication, supplements, diet products,
+injectables, hair-loss drugs, skin bleaching and surgery.
+
+We do not trust the model's output blindly. A validator keeps only action identifiers that were in the request,
+truncates every string, drops any product or explanation matching a block-list of medical and dieting terms, and
+fills any missing or rejected action with a curated pick written by us. If there is no API key, the call takes
+more than 12\,s, or Gemini returns invalid JSON, the user simply gets the curated picks, labelled as such. Each
+search query becomes \texttt{amazon.com/s?k=\dots\&tag=\dots}, opened with \texttt{rel="sponsored"}, and the panel
+shows the Amazon Associates and FTC disclosure~\cite{ftc2023endorsement}. Search links are deliberate: an LLM
+cannot know what is in stock today, while a search always returns current, in-stock, reviewed products. Unit
+tests cover the validator, the link builder, request parsing and the Gemini call (with a mocked network).
+
 \subsection{Interface and privacy}
 The app is built with React and TypeScript on Vite. The toolbar has only two inputs: a camera picker for the
 live feed and an Upload photo button. The video is drawn on one canvas with a deliberately light overlay: thin corner marks, a
@@ -462,11 +561,12 @@ scan-progress line, and one small label with the PSL and tier. The side card sho
 bars and three strengths and three things to improve; the full measurement list and the model weights are
 one click away rather than on screen by default. All model files and wasm
 runtimes are served from the app itself, so it also works offline on demo day. No frame or uploaded photo is
-ever sent over the network. In study builds (\texttt{?study}), Record saves a log file locally. Record logs \emph{numbers only} (per-person PSL, model
+ever sent over the network; the only network request with user data is the opt-in shopping call, which
+contains a handful of numbers. In study builds (\texttt{?study}), Record saves a log file locally. Record logs \emph{numbers only} (per-person PSL, model
 outputs, yaw, fps). An opening screen asks for confirmation that everyone in frame is 18+ and has consented.
 
 \subsection{Replicating the system}
-All code is in our repository. \texttt{README.md} lists the nine commands that rebuild every model and
+The product is live at \liveURL. All code is in our repository, \repoURL. \texttt{README.md} lists the nine commands that rebuild every model and
 number in this paper from the public dataset, and \texttt{npm run dev} starts the app. Every number in this
 document is generated from the result files by \texttt{make\_figures.py}.
 
@@ -594,17 +694,27 @@ item of future work.
 \subsection{User study}
 \label{sec:study}
 \ifdefined\studyPending
-\pending{The user study has not been run yet. Follow study/protocol.md with 8--15 participants, export the
-Google Form to study/responses.csv and the session logs to study/logs/, run analyze\_survey.py,
-analyze\_logs.py and make\_figures.py, then rebuild this PDF. Every number in this section is filled in
-automatically. Do not type numbers by hand.}
+The user study is in progress; we report its design here and will report only collected data.
+\textbf{Participants:} 8--15 adults (18+), recruited from classmates, dorm and club members, one at a time,
+about 10 minutes each, after a read-aloud consent script. \textbf{Procedure:} (1) a live scan, holding still and
+then turning the head slowly to test pose gating, while a study build records an anonymized, numbers-only
+session log; (2) uploading a front-facing photo of themselves and comparing the two results; (3) opening the
+glow-up plan and \emph{Shop this plan}; (4) a short survey; (5) a debrief that the score reflects one dataset's
+biases, not their worth. \textbf{Measures:} the System Usability Scale~\cite{brooke1996sus}; Net Promoter
+Score~\cite{reichheld2003one}; 5-point agreement that the score felt accurate, that the feature list, pillar
+sub-scores and glow-up plan were useful, that on-device processing made them more comfortable, and that MogScan
+made them feel \emph{worse} about their appearance (a wellbeing check); willingness to pay; and open-ended
+feedback. From the logs we measure frame rate and how much a person's score varies over a session.
+\textbf{Analysis:} scripts in \texttt{study/} turn the survey export and logs into every number and figure in
+this section, so no result is typed by hand.
 \else
 We ran \studyN\ adult participants one at a time (protocol in \texttt{study/protocol.md}). Each
 person did a live scan, then uploaded a photo of themselves, then filled out a survey. Usability was \textbf{SUS
 \susMean} ($SD=\susSD$)~\cite{brooke1996sus}, and the Net Promoter Score~\cite{reichheld2003one} was \textbf{\npsScore}.
 \agreeAcc\% agreed that the score felt accurate, \agreeFeatures\% that the feature list was useful,
-\agreePillars\% that the pillar sub-scores were useful, and \agreePrivacy\% that on-device processing made them more
-comfortable. \payPct\% would pay for an extended version. As a wellbeing check, \agreeFeelbad\% agreed that
+\agreePillars\% that the pillar sub-scores were useful, \agreePlan\% that they would actually try the glow-up
+plan, \agreeShop\% that they would buy at least one product from \emph{Shop this plan}, and \agreePrivacy\% that
+on-device processing made them more comfortable. \payPct\% would pay for an extended version. As a wellbeing check, \agreeFeelbad\% agreed that
 MogScan made them feel worse about their appearance (Figure~\ref{fig:likert}).
 \begin{figure}[t]
 \centering
@@ -617,8 +727,11 @@ MogScan made them feel worse about their appearance (Figure~\ref{fig:likert}).
 
 \subsection{Performance and stability}
 \ifdefined\logsPending
-\pending{Fill from study logs (median PSL std.\ while still, median fps).} In our own development testing (Chrome on an Apple-silicon MacBook,
-photo mode, one face) the full pipeline ran at about 27--36 frames per second.
+In our own development testing (Chrome on an Apple-silicon MacBook,
+photo mode, one face) the full pipeline ran at about 27--36 frames per second. Because the score locks after
+a two-second scan, it does not change while the person stays in view. Searching a 4000$\times$3000 group photo of
+100 faces with tiled detection took about 5\,s, and 98 of the 100 faces were scored (two were turned beyond the
+pose limit). Session logs from the study will add median frame rate and score stability across devices.
 \else
 Across \logSessions\ recorded sessions (\logTracks\ person-tracks), the median frame rate was
 \fpsMedian\,fps, and the median standard deviation of a person's PSL over a track was \pslStd\ points.
@@ -634,8 +747,22 @@ body dissatisfaction~\cite{bark2026psl}. Our mitigations:
   \item on-device processing with no storage;
   \item no competitive features: no rankings, duels or leaderboards between people;
   \item honest framing in the app (``a model's estimate of how one panel judged faces, not your worth'');
-  \item a wellbeing item in our survey.
+  \item a wellbeing item in our survey;
+  \item no surgery, injectables, drugs, supplements or UV tanning in the plan or in any product pick, enforced
+        in the prompt \emph{and} by a validator;
+  \item affiliate links only for actions that were measured to raise the score for most test faces \emph{and}
+        that address one of the person's own weak measurements, so the revenue model cannot add products the
+        data does not support; the disclosure is always shown.
 \end{itemize}
+\paragraph{What happens when the AI is wrong?} Every stage can fail, and the product is designed for it.
+\emph{Detection or pose:} faces turned beyond the gate are not scored at all (``turned away'') rather than scored
+badly. \emph{Score:} the PSL is shown with its tier and percentile, and our test error is about \pslMAE\ PSL
+points (tier exact in \tierExact\%, within one tier in \tierWithinOne\%), so a score is an estimate, never
+a verdict; a Rescan button and the full measurement list let users see what drove it. \emph{Sex detection:} one
+click corrects it. \emph{Glow-up predictions:} they are labelled as predictions with the share of test faces they
+worked for, and users are told to rescan in the same light to see their real result. \emph{Gemini:} if it
+hallucinates an action, recommends something unsafe or fails, the validator drops it and curated picks are shown.
+\emph{Out-of-distribution users:} the opening screen states the dataset's limits.
 Technical limitations:
 \begin{itemize}[leftmargin=*,nosep]
   \item SCUT faces are studio-like frontal photos, while webcam frames vary in lighting and lens distortion, so there is
@@ -647,6 +774,17 @@ Technical limitations:
 \end{itemize}
 Commercial use would require licensed training data.
 
+\section{What We Learned}
+\textbf{Biggest surprise:} popular looksmax rules often fail against real ratings. Canthal tilt has no measurable
+effect once head pose is removed, and cheekbone contour, lip colour, under-eye brightening and stubble
+\emph{lowered} the score on average when simulated. \textbf{Biggest change:} we started with an Omoggle-style
+live rater and moved to a private, explained, scan-then-lock product: a constantly updating score was hard to
+trust in testing, so the score now locks after two seconds; unexplained numbers felt arbitrary, so every weight is
+visible; and a score alone leaves the obvious question, ``so what do I do?'', unanswered, which led to the measured glow-up
+plan and then to \emph{Shop this plan}. \textbf{Biggest remaining uncertainty:} whether people come back. We
+have not yet shown retention, or that affiliate conversion is high enough to sustain the business; the user study
+and the first month of live traffic are designed to answer that.
+
 \section{Future Work}
 \begin{itemize}[leftmargin=*,nosep]
   \item \textbf{Diverse, licensed data:} collect consented ratings across many ethnicities, ages and rater groups, retrain,
@@ -657,9 +795,23 @@ Commercial use would require licensed training data.
         predicted gains actually happen, so the plan can be recalibrated on real before/after data.
   \item \textbf{Body and presentation:} a pose model and full-body ratings would let us add the physique,
         shoulder-width and clothing factors that some looksmax checklists include.
+  \item \textbf{Smarter shopping:} once the Associates account qualifies, use Amazon's Product Advertising API for
+        live price and stock, let Gemini compare real listings, and test whether shoppers' rescans improve.
   \item \textbf{Better CNN explanations:} Grad-CAM heatmaps for the texture cues the feature model cannot see, and a WebGPU
         backend for higher frame rates with six people in frame.
 \end{itemize}
+
+\section{Final Reflection}
+MogScan is worth building because demand for face rating is large and already being met badly: by competitions
+between strangers, by paywalled numbers no one has checked, and by uploads of people's faces. We show that a
+private, validated and explained alternative fits in a browser tab. Generative AI made two things possible that
+were not practical before: turning 143 measurements and a tested plan into a few sentences a person actually
+understands, and connecting those sentences to products, which gives us a business model aligned with helping
+people. What is still weak: the training data covers two ethnic groups and one rater panel; it is licensed for
+research only; and we do not yet have usage or retention evidence. Those, not the model, are the next month's work.
+
+\paragraph{Image credits.} Demo faces are AI-generated images of people who do not exist, released into the public
+domain on Wikimedia Commons (``Man 2'', ``Woman 1'', ``This Person Does Not Exist example'').
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}

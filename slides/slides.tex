@@ -17,7 +17,8 @@
 \definecolor{rose}{HTML}{FF5C7A}
 \definecolor{cyan}{HTML}{5EE6FF}
 \newcommand{\pending}[1]{\textcolor{rose}{\textbf{[#1]}}}
-\newcommand{\studyval}[1]{\ifdefined\studyPending\pending{run study}\else#1\fi}
+\newcommand{\studyval}[1]{\ifdefined\studyPending(in progress)\else#1\fi}
+\newcommand{\liveURL}{LIVEURL}
 
 \setbeamercolor{background canvas}{bg=mgbg}
 \setbeamercolor{normal text}{fg=mgfg}
@@ -40,7 +41,8 @@
 {\fontsize{54}{60}\selectfont\bfseries MOG\textcolor{lime}{SCAN}}\\[4mm]
 {\Large real-time $\cdot$ multi-person $\cdot$ explainable PSL}\\[10mm]
 \textcolor{muted}{Ben Blair \quad$\cdot$\quad Cyril Sokolov}\\[1mm]
-\textcolor{muted}{\small AI Final Project --- Startup / Product Track --- Dec 2, 2026}
+\textcolor{muted}{\small AI Final Project --- Startup / Product Track --- Dec 2, 2026}\\[3mm]
+\textcolor{lime}{\small\texttt{\liveURL}}
 \vfill
 \end{frame}
 
@@ -69,14 +71,16 @@ But every product we tested:
 \IfFileExists{../writeup/figures/hero.png}{\includegraphics[width=\linewidth]{hero.png}}{%
   \fcolorbox{muted}{panel}{\parbox[c][4.6cm][c]{0.95\linewidth}{\centering\pending{Screenshot of one person\\ save as writeup/figures/hero.png}}}}
 \column{0.38\textwidth}
-\begin{itemize}\setlength\itemsep{2mm}
+\small
+\begin{itemize}\setlength\itemsep{1mm}
   \item \textbf{Live camera} (any USB webcam) \textbf{or photo upload}
   \item \textbf{PSL 1--8} + tier (LTN \dots\ HTN, Chadlite, Chad)
   \item \textbf{Harmony, Dimorphism, Angularity, Softmax} sub-scores
   \item All \textbf{\nFeatures{} inputs} with their weights
-  \item \textbf{Glow-up plan} with a predicted score
+  \item \textbf{Glow-up plan}, tested on 300 faces
+  \item \textbf{Shop this plan} with Gemini
   \item No battles, no leaderboards
-  \item 100\% \textbf{on-device}
+  \item Scanning 100\% \textbf{on-device}
 \end{itemize}
 \end{columns}
 \end{frame}
@@ -85,8 +89,25 @@ But every product we tested:
 \begin{frame}[plain]
 \vfill\centering
 {\fontsize{60}{66}\selectfont\bfseries\textcolor{lime}{LIVE DEMO}}\\[6mm]
-\textcolor{muted}{live scan $\rightarrow$ turn your head $\rightarrow$ open all \nFeatures{} weights $\rightarrow$ upload a photo}
+\textcolor{muted}{live scan $\rightarrow$ turn your head $\rightarrow$ glow-up plan $\rightarrow$ shop this plan $\rightarrow$ group photo}
 \vfill
+\end{frame}
+
+% 4b -----------------------------------------------------------------------------------------------
+\begin{frame}{From score to action: glow-up plan $\rightarrow$ Shop this plan}
+\begin{columns}[c]
+\column{0.27\textwidth}\centering
+\includegraphics[height=0.8\textheight,trim=1100 0 0 60,clip]{plan.png}
+\column{0.27\textwidth}\centering
+\includegraphics[height=0.8\textheight,trim=1100 0 0 60,clip]{shop.png}
+\column{0.42\textwidth}\small
+\textcolor{lime}{\textbf{Measured, not guessed.}}\\ Every action was simulated on 300 held-out photos through the
+full pipeline. We only show actions that raised the real score for $\ge$60\% of faces \emph{and} fix one of
+\emph{your} weak measurements.\\[4mm]
+\textcolor{lime}{\textbf{Generative AI, grounded.}}\\ Gemini gets only the plan and your numbers (never the
+photo), explains each step and picks product types $\rightarrow$ Amazon links with our affiliate tag.\\[2mm]
+\scriptsize\textcolor{muted}{JSON schema $\cdot$ validator $\cdot$ no drugs, supplements or surgery $\cdot$ curated fallback}
+\end{columns}
 \end{frame}
 
 % 5 ------------------------------------------------------------------------------------------------
@@ -111,6 +132,8 @@ But every product we tested:
 \node[box] (ui)   at (18.6,-2.2) {Overlay + cards};
 \draw[arr] (cam)--(mp); \draw[arr] (mp)--(trk); \draw[arr] (trk)--(fr); \draw[arr] (fr)--(met); \draw[arr] (met)--(geo);
 \draw[arr] (trk)--(crop); \draw[arr] (crop)--(cnn); \draw[arr] (cnn)--(fuse); \draw[arr] (geo)--(fuse); \draw[arr] (fuse)--(ui);
+\node[hi, dashed] (gem) at (18.6,0) {Gemini\\\scriptsize plan + numbers only};
+\draw[arr, dashed] (ui)--(gem);
 \end{tikzpicture}}
 \vspace{5mm}
 \begin{columns}[t]
@@ -186,8 +209,18 @@ Group & $n$ & $r$ & MAE & Signed bias \\
 
 % 9 ------------------------------------------------------------------------------------------------
 \ifdefined\studyPending
-\begin{frame}{Traction: user study}
-\vfill\centering\pending{Run study/protocol.md, then make\_figures.py. This slide fills in automatically.}\vfill
+\begin{frame}{Traction and validation so far}
+\begin{center}
+\stat{Live}{anyone can try it:\\\texttt{\liveURL}}\hfill
+\stat{\fusedR}{correlation with 60 human\\raters (held-out faces)}\hfill
+\stat{300}{faces used to test every\\glow-up action}
+\end{center}
+\vspace{4mm}
+\textbf{User study (in progress):} 8--15 adults, one at a time, live scan $\rightarrow$ photo $\rightarrow$
+plan $\rightarrow$ shop, then a survey.\\[1mm]
+\small\textcolor{muted}{We measure usability (SUS), NPS, perceived accuracy, whether people would try the plan and buy
+a product, willingness to pay, and a wellbeing check (``felt worse about my looks''). Numbers fill in from the
+data automatically; nothing is estimated.}
 \end{frame}
 \else
 \begin{frame}{Traction: user study}
@@ -201,10 +234,11 @@ Group & $n$ & $r$ & MAE & Signed bias \\
 \column{0.55\textwidth}
 \colorbox{white}{\includegraphics[width=0.95\linewidth]{survey_likert.pdf}}
 \column{0.45\textwidth}\small
-\agreeGroup\% said group mode was fun\\[1mm]
+\agreePillars\% found the sub-scores useful\\[1mm]
 \agreeFeatures\% found the feature list useful\\[1mm]
+\agreePlan\% would try the glow-up plan\\[1mm]
+\agreeShop\% would buy from Shop this plan\\[1mm]
 \agreePrivacy\% were reassured by on-device processing\\[3mm]
-\textcolor{muted}{Quotes: add 1--2 from study/out/open\_ended.md}
 \end{columns}
 \end{frame}
 \fi
@@ -212,42 +246,49 @@ Group & $n$ & $r$ & MAE & Signed bias \\
 % 10 -----------------------------------------------------------------------------------------------
 \begin{frame}{Competition}
 \footnotesize
-\begin{tabular}{@{}lccccc@{}}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lcccccc@{}}
 \toprule
- & Omoggle & UMAX/LooksMax & PSL apps & Qoves & \textcolor{lime}{\textbf{MogScan}} \\
+ & Omoggle & UMAX/LooksMax & PSL apps & Qoves & ChatGPT & \textcolor{lime}{\textbf{MogScan}} \\
 \midrule
-Live webcam & \checkmark & -- & -- & -- & \textcolor{lime}{\checkmark} \\
-Competitive format & 1v1 duels & -- & -- & -- & \textcolor{lime}{none} \\
-Per-feature measurements & -- & categories & categories & report & \textcolor{lime}{\nFeatures{} inputs + weights} \\
-Validated vs.\ humans & -- & -- & -- & -- & \textcolor{lime}{$r=\fusedR$} \\
-On-device & claimed & -- & -- & -- & \textcolor{lime}{\checkmark} \\
-Price & free & \$4--10/wk & sub & \$20--200 & \textcolor{lime}{free; \$4.99/mo} \\
+Live webcam & \checkmark & -- & -- & -- & -- & \textcolor{lime}{\checkmark} \\
+Competitive format & 1v1 duels & -- & -- & -- & -- & \textcolor{lime}{none} \\
+Per-feature measurements & -- & categories & categories & report & guesses & \textcolor{lime}{\nFeatures{} inputs + weights} \\
+Tested advice & -- & generic & generic & written & untested & \textcolor{lime}{tested on 300 faces} \\
+Validated vs.\ humans & -- & -- & -- & -- & -- & \textcolor{lime}{$r=\fusedR$} \\
+Photo stays on device & claimed & -- & -- & -- & -- & \textcolor{lime}{\checkmark} \\
+Price & free & \$4--10/wk & sub & \$20--200 & \$0--20/mo & \textcolor{lime}{free + affiliate} \\
 \bottomrule
-\end{tabular}\\[6mm]
-\textbf{What we know that they don't:} \emph{explanations are the product}, and they only build trust if the
-measurements agree with real ratings and survive head movement.
+\end{tabular}}\\[5mm]
+\textbf{Why not just ask ChatGPT?} A chatbot needs your photo uploaded, can't measure anything, gives a different
+number each try, and its advice is untested. We use generative AI only where it is strong: explaining
+\emph{measured} results and finding products.
 \end{frame}
 
 % 11 -----------------------------------------------------------------------------------------------
 \begin{frame}{Business model}
 \begin{columns}[t]
-\column{0.45\textwidth}
+\column{0.31\textwidth}
 \textcolor{lime}{\textbf{Free web app}}\\[1mm]\small
-Live camera and photo scoring with full explanations. This is the acquisition channel and is easy to share as a link.
-\column{0.45\textwidth}
+Live camera and photo scoring with full explanations and the glow-up plan. The acquisition channel; shareable as a link.
+\column{0.31\textwidth}
+\textcolor{lime}{\textbf{Affiliate (live now)}}\\[1mm]\small
+\emph{Shop this plan} links carry our Amazon Associates tag: a commission when users buy what their plan
+recommends, at no extra cost to them.
+\column{0.31\textwidth}
 \textcolor{lime}{\textbf{Pro --- \$4.99 / mo}}\\[1mm]\small
-History, progress tracking against your glow-up plan, side-profile scan.
+History, progress tracking against your plan, side-profile scan.
 Cheaper than incumbents' \emph{weekly} price.
 \end{columns}
 \vspace{8mm}
-\centering\textcolor{muted}{Inference runs on the user's device, so marginal compute cost is close to \$0.}
+\centering\textcolor{muted}{Scanning runs on the user's device; one Gemini Flash-Lite call costs a fraction of a cent.}
 \end{frame}
 
 % 12 -----------------------------------------------------------------------------------------------
 \begin{frame}{Responsible by design}
 \begin{itemize}\setlength\itemsep{2mm}
   \item 18+ and consent screen; only scan people who agree
-  \item Nothing uploaded or stored; study logs are numbers only
+  \item No image is ever uploaded or stored; Gemini sees only the plan and a few numbers, on request
+  \item No surgery, drugs, supplements or UV in the plan or product picks (prompt + validator); affiliate disclosure always shown
   \item No battles, rankings or leaderboards; the score is framed as \emph{one panel's judgement}, not your worth
   \item We measure wellbeing in the study (``felt worse about my looks'')
   \item Known limits: two ethnic groups, binary sex labels, webcam domain shift, non-commercial dataset license
@@ -262,7 +303,7 @@ Cheaper than incumbents' \emph{weekly} price.
   \item Diverse, licensed rating dataset $\rightarrow$ retrain and publish subgroup error
   \item Side-profile scan: gonial angle, chin projection, E-line
   \item Progress tracking against the glow-up plan
-  \item Grad-CAM heatmaps and a WebGPU backend
+  \item Live price and stock via Amazon's Product API; track whether shoppers' rescans improve
 \end{itemize}
 \column{0.4\textwidth}
 \centering
