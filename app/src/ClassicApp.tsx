@@ -14,7 +14,7 @@ function readConsent() {
   try { return localStorage.getItem(CONSENT_KEY) === 'yes' } catch { return false }
 }
 
-export default function App() {
+export default function ClassicApp() {
   const [consented, setConsented] = useState(readConsent)
   const [status, setStatus] = useState('Starting…')
   const [models, setModels] = useState<Models | null>(null)
@@ -115,7 +115,7 @@ export default function App() {
     return (
       <div className="gate">
         <div className="gate-card">
-          <h1>MogScan</h1>
+          <h1>Ascend Labs</h1>
           <p className="lede">Live facial aesthetics analysis from your camera or a photo.</p>
           <ul>
             <li>Scanning runs <b>on this device</b>. No images are uploaded or stored. The optional
@@ -136,7 +136,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="top">
-        <div className="brand">MogScan</div>
+        <div className="brand">Ascend Labs <a className="muted" href="./" style={{fontSize: 12, marginLeft: 8}}>New consult view</a></div>
         <div className="controls">
           {photo ? (
             <button onClick={useCamera}>Live camera</button>

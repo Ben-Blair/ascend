@@ -6,7 +6,7 @@ import { glowUpPlan, type GlowUpModel, type GlowUpPlan } from './scoring/glowup'
 import { rate, type FusionModel, type GeoModel, type Rating, type Sex } from './scoring/scoring'
 import { drawFrame, type DrawOptions } from './ui/draw'
 import { createLandmarker, detectAllFaces } from './vision/landmarker'
-import { FaceTracker, landmarkBox, scanProgress, type Detection, type Track } from './vision/tracker'
+import { FaceTracker, landmarkBox, scanProgress, type Box, type Detection, type Track } from './vision/tracker'
 
 const BASE = import.meta.env.BASE_URL
 const CNN_INTERVAL_MS = 120
@@ -24,6 +24,9 @@ export interface PersonSnapshot {
   rating: Rating | null
   /** Suggested actions with predicted scores (only once the scan has locked). */
   plan: GlowUpPlan | null
+  /** Face box in source pixels, and the 478 normalised landmarks of the latest frame. */
+  box: Box
+  landmarks: NormalizedLandmark[]
 }
 
 export interface Models {
@@ -147,7 +150,7 @@ export class Engine {
       this.photoDets = hits.map((f) => this.toDetection(f.landmarks, f.blendshapes, w, h))
       this.status = ''
     } catch (e) {
-      console.error('[MogScan] face search failed', e)
+      console.error('[Ascend] face search failed', e)
       if (this.photoSrc === src) { this.photoDets = []; this.status = 'Face search failed on this photo.' }
     }
   }
@@ -159,7 +162,7 @@ export class Engine {
     const appearance = this.sampleAppearance(src, w, h, t, box)
     this.models.mognet.predict(src, box.x, box.y, box.side)
       .then((p) => this.tracker.addCrop(t, appearance, p.score, p.pMale, now))
-      .catch((e) => console.error('[MogScan] CNN failed', e))
+      .catch((e) => console.error('[Ascend] CNN failed', e))
       .finally(() => { this.cnnBusy = false })
   }
 
@@ -174,6 +177,9 @@ export class Engine {
     const px = ctx.getImageData(0, 0, APPEAR_SIZE, APPEAR_SIZE).data
     return computeAppearance({ data: px, size: APPEAR_SIZE }, c.pts)
   }
+
+  /** Faces found in the current photo, or null while the tiled search is still running. */
+  get facesFound(): number | null { return this.photoDets ? this.photoDets.length : null }
 
   rescan(id: number) {
     this.tracker.rescan(id)
@@ -197,7 +203,8 @@ export class Engine {
       const { sex, auto } = this.sexFor(t)
       const rating = this.ratings.get(t.id) ?? null
       const plan = rating ? glowUpPlan(rating, sex, this.models.geo, this.models.fusion, this.models.glowup) : null
-      return { id: t.id, frontal: t.frontal, progress: scanProgress(t), yaw: t.yaw, sex, sexAuto: auto, rating, plan }
+      return { id: t.id, frontal: t.frontal, progress: scanProgress(t), yaw: t.yaw, sex, sexAuto: auto, rating, plan,
+        box: t.box, landmarks: t.landmarks }
     }).sort((a, b) => a.id - b.id)
   }
 }
