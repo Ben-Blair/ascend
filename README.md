@@ -39,6 +39,18 @@ There are no battles, rankings or leaderboards; each face is scanned for ~2 s, t
 The card shows a glow-up plan: non-surgical actions chosen from your measurements, each with a predicted score
 that was measured by simulating the action on 300 held-out test photos through the full pipeline.
 Add `?nocam` to the URL to skip the webcam, and `?study` to show the **Record** button used for the user study.
+### Shop this plan (Gemini + Amazon)
+After a scan, the glow-up plan has an opt-in **Shop this plan** button. `app/api/plan.ts` (a Vercel serverless
+function; also served by `npm run dev`) sends only the plan's action names and the person's measurements, never the
+photo, to Gemini, which writes a short personal explanation and picks product types per action. Each pick becomes an
+Amazon search link with the Associates tag. Without a key, or if Gemini fails, curated picks are used.
+
+| Env var (Vercel project settings, or `app/.env.local`) | Purpose |
+|---|---|
+| `GEMINI_API_KEY` | Google AI Studio key. Optional; without it the curated picks are shown. |
+| `GEMINI_MODEL` | Optional, default `gemini-3.5-flash-lite`. |
+| `AMAZON_ASSOC_TAG` | Amazon Associates tracking ID, e.g. `yourname-20`. Optional; links are untagged without it. |
+
 Set `VITE_FEEDBACK_URL` (for example in `app/.env.local`) to show a Feedback button that links to your Google Form.
 
 ## Reproduce the models

@@ -117,6 +117,17 @@ button.text:hover { color: var(--text); background: none; }
 .plan-sub { margin: 2px 0 10px; font-size: 12px; color: var(--faint); }
 .plan-extra ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .plan-note, .plan-empty { margin: 16px 0 0; font-size: 11.5px; color: var(--faint); }
+.shop { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
+.shop h4 { margin: 0 0 10px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.shop-btn { width: 100%; padding: 11px 14px; border-color: #3a3a42; }
+.shop-btn:disabled { opacity: 0.6; cursor: progress; }
+.shop .plan-sub { margin-top: 6px; }
+.shop > ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.shop-products { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.shop-products li { display: flex; flex-direction: column; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,0.03); font-size: 12px; }
+.shop-products a { color: var(--good); text-decoration: none; font-weight: 500; font-size: 13px; }
+.shop-products a:hover { text-decoration: underline; }
+.shop-products span { color: var(--muted); }
 
 /* Technical view (model weights) */
 .tech-line { font: 11px var(--mono); color: var(--muted); margin: 14px 0 0; }

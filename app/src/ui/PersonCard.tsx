@@ -5,6 +5,7 @@ import { strengthsWeaknesses, tierName, type FeatureResult } from '../scoring/sc
 import type { GlowUpPlan, PlanItem } from '../scoring/glowup'
 import type { Rating } from '../scoring/scoring'
 import { tierColor } from './draw'
+import { curated, type ShopRequest, type ShopResponse } from '../../api/plan'
 
 const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
@@ -109,7 +110,7 @@ function Reasons({ it }: { it: PlanItem }) {
   )
 }
 
-function Plan({ plan, features }: { plan: GlowUpPlan; features: FeatureResult[] }) {
+function Plan({ plan, features, sex }: { plan: GlowUpPlan; features: FeatureResult[]; sex: 'M' | 'F' }) {
   // Weaknesses that are bone structure: no non-surgical action changes these, so say so.
   const structural = strengthsWeaknesses(features).weaknesses.filter((f) => STRUCTURAL.has(f.group))
   return (
@@ -151,6 +152,8 @@ function Plan({ plan, features }: { plan: GlowUpPlan; features: FeatureResult[] 
         </section>
       )}
 
+      <Shop plan={plan} sex={sex} />
+
       {structural.length > 0 && (
         <p className="plan-note">
           Not covered: {structural.map((f) => featureInfo(f.name).label.toLowerCase()).join(', ')}. These come from bone
@@ -164,6 +167,68 @@ function Plan({ plan, features }: { plan: GlowUpPlan; features: FeatureResult[] 
         {plan.failed.length > 0 && <> Tested but didn't raise the score: {plan.failed.join(', ').toLowerCase()}.</>}
       </p>
     </div>
+  )
+}
+
+/** "Shop this plan": opt-in. Gemini (server-side) explains each action and picks product types; we link
+ * them to Amazon search. Only the plan and measurements are sent, never the photo. Falls back to curated
+ * picks when the server or Gemini is unavailable. */
+function Shop({ plan, sex }: { plan: GlowUpPlan; sex: 'M' | 'F' }) {
+  const [state, setState] = useState<'idle' | 'loading' | 'done'>('idle')
+  const [res, setRes] = useState<ShopResponse | null>(null)
+  const all = [...plan.items, ...plan.untested]
+  if (!all.length) return null
+  const req: ShopRequest = { sex, psl: plan.current, items: all.map((it) => ({ id: it.id, title: it.title,
+    reasons: it.reasons.map((r) => ({ label: r.label, you: r.you, target: r.target })) })) }
+  const go = async () => {
+    setState('loading')
+    try {
+      const r = await fetch('/api/plan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(req) })
+      if (!r.ok || !(r.headers.get('content-type') ?? '').includes('json')) throw new Error(String(r.status))
+      setRes(await r.json() as ShopResponse)
+    } catch {
+      setRes(curated(req))
+    }
+    setState('done')
+  }
+  const title = (id: string) => all.find((it) => it.id === id)?.title ?? id
+  if (state !== 'done' || !res) {
+    return (
+      <section className="shop">
+        <button className="shop-btn" onClick={go} disabled={state === 'loading'}>
+          {state === 'loading' ? 'Finding products…' : 'Shop this plan ✨'}
+        </button>
+        <p className="plan-sub">Uses Gemini to explain each step and pick products. Sends only your measurements, never your photo.</p>
+      </section>
+    )
+  }
+  return (
+    <section className="shop">
+      <h4>Shop this plan</h4>
+      <ul>
+        {res.actions.map((a) => (
+          <li key={a.id}>
+            <span className="plan-title">{title(a.id)}</span>
+            <p className="plan-how">{a.explanation}</p>
+            {a.products.length > 0 && (
+              <ul className="shop-products">
+                {a.products.map((p) => (
+                  <li key={p.query}>
+                    <a href={p.url} target="_blank" rel="sponsored noopener noreferrer">{p.name} ↗</a>
+                    <span>{p.why}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p className="plan-note">
+        {res.source === 'gemini' ? 'Explanations and picks written by Gemini from your measurements.'
+          : 'Curated picks (AI suggestions unavailable right now).'} Links search Amazon; check reviews and
+        patch-test new skincare. {res.disclosure}
+      </p>
+    </section>
   )
 }
 
@@ -245,7 +310,7 @@ export function PersonCard({ p, showId, still = false, onToggleSex, onRescan }: 
           <span className="potential-cta">{view === 'plan' ? 'Hide plan' : 'See glow-up plan'}</span>
         </button>
       )}
-      {view === 'plan' && p.plan && <Plan plan={p.plan} features={r.features} />}
+      {view === 'plan' && p.plan && <Plan plan={p.plan} features={r.features} sex={p.sex} />}
 
       <nav className="card-tabs">
         <button className={view === 'measurements' ? 'active' : ''}
