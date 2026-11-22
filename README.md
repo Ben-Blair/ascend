@@ -5,6 +5,8 @@ Everything runs in the browser, on-device.
 
 Final project (Startup/Product track) by Ben Blair and Cyril Sokolov.
 
+**Live:** https://mogscan-app.vercel.app · **Demo video:** `video/mogscan_demo.mp4` (built by `video/build_video.py`)
+
 ```
 USB cam → MediaPipe FaceLandmarker (≤6 faces, 478 landmarks, head pose)
         → IoU tracker + pose gate (apparent |yaw| < 14°) + EMA smoothing
@@ -32,7 +34,8 @@ cd app
 npm install        # also copies the MediaPipe wasm into public/ (works offline)
 npm run dev        # open http://localhost:5173, then pick your USB camera from the dropdown
 npm test           # TypeScript ↔ Python feature parity tests (geometry, shape, pixels)
-npm run build      # static build in app/dist (deployable anywhere, e.g. Vercel)
+npm run build      # static build in app/dist
+npx vercel deploy --prod   # from app/: deploys the static app + the /api/plan function
 ```
 The app has two inputs: the live camera (pick a USB camera from the dropdown) or **Upload photo**.
 There are no battles, rankings or leaderboards; each face is scanned for ~2 s, then the score locks.

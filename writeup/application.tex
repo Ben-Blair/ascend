@@ -5,7 +5,7 @@
 \usepackage{xcolor}
 \usepackage{tabularx}
 \usepackage{enumitem}
-\usepackage{url}
+\usepackage{xurl}
 
 % All numbers are generated from training/out/*.json and study/out/*.json by training/make_figures.py.
 \input{generated/numbers.tex}
@@ -15,7 +15,7 @@
 \newcommand{\pending}[1]{\textcolor{todo}{\textbf{[#1]}}}
 \newcommand{\studyval}[1]{\ifdefined\studyPending(in progress)\else#1\fi}
 % Product links (update after deploying)
-\newcommand{\liveURL}{\url{https://LIVEURL}}
+\newcommand{\liveURL}{\url{https://mogscan-app.vercel.app}}
 \newcommand{\repoURL}{\url{https://github.com/Ben-Blair/mogscan}}
 
 \settopmatter{printacmref=false}

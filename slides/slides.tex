@@ -18,7 +18,7 @@
 \definecolor{cyan}{HTML}{5EE6FF}
 \newcommand{\pending}[1]{\textcolor{rose}{\textbf{[#1]}}}
 \newcommand{\studyval}[1]{\ifdefined\studyPending(in progress)\else#1\fi}
-\newcommand{\liveURL}{LIVEURL}
+\newcommand{\liveURL}{mogscan-app.vercel.app}
 
 \setbeamercolor{background canvas}{bg=mgbg}
 \setbeamercolor{normal text}{fg=mgfg}
@@ -307,7 +307,7 @@ Cheaper than incumbents' \emph{weekly} price.
 \end{itemize}
 \column{0.4\textwidth}
 \centering
-\IfFileExists{qr.png}{\colorbox{white}{\includegraphics[width=0.7\linewidth]{qr.png}}\\[1mm]\small Try it live}{%
+\IfFileExists{qr.png}{\colorbox{white}{\includegraphics[width=0.7\linewidth]{qr.png}}\\[1mm]\small Try it live\\\scriptsize\texttt{\liveURL}}{%
 \fcolorbox{muted}{panel}{\parbox[c][3.5cm][c]{0.8\linewidth}{\centering\small\pending{QR code to deployed URL\\ slides/qr.png}}}}
 \end{columns}
 \end{frame}

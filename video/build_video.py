@@ -101,7 +101,8 @@ SEGMENTS = [
      "in our study."),
     ("slide:14", .75, .45, 1.05,
      "Next: a diverse, licensed rating dataset, a side-profile scan, progress tracking against the plan, and live "
-     "prices through Amazon's product A.P.I. Try MogScan yourself with the QR code on screen."),
+     "prices through Amazon's product A.P.I. Try MogScan yourself at mogscan dash app dot vercel dot app, "
+     "or scan the QR code on screen."),
     ("slide:15", .5, .5, 1.04,
      "Thanks for watching. MogScan: know where you stand, why, and what to do about it."),
 ]
