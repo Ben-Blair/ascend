@@ -17,9 +17,10 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 HERE = Path(__file__).parent
 FIG = HERE.parent / "writeup" / "figures"
-LIKERT = ["ACC", "STABLE", "EXPLAIN", "FEATURES", "PILLARS", "PRIVACY", "BETTER", "FEELBAD"]
+LIKERT = ["ACC", "STABLE", "EXPLAIN", "FEATURES", "PILLARS", "PLAN", "SHOP", "PRIVACY", "BETTER", "FEELBAD"]
 LIKERT_LABELS = {"ACC": "Score felt accurate", "STABLE": "Score was stable", "EXPLAIN": "Understood why",
-                 "FEATURES": "Feature list useful", "PILLARS": "Sub-scores useful", "PRIVACY": "On-device reassuring",
+                 "FEATURES": "Feature list useful", "PILLARS": "Sub-scores useful", "PLAN": "Would try the plan",
+                 "SHOP": "Would buy a product", "PRIVACY": "On-device reassuring",
                  "BETTER": "Better than other apps", "FEELBAD": "Felt worse about looks"}
 
 

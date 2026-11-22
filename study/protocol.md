@@ -21,7 +21,7 @@ Run one participant at a time.
 2. **Solo scan (3 min each).** The participant sits alone in frame. Press **● Record**.
    Ask them to look at the camera and hold still for about 10 seconds. Then ask them to slowly turn their head
    left and right; this tests pose gating. Press **■ Stop & save log**. Let them read their card and expand
-   "Show all 143 inputs and their weights".
+   "Model weights". If they have a glow-up plan, open it and press **Shop this plan**.
 3. **Photo upload (2 min).** The participant uploads a front-facing photo of themselves from their phone or laptop
    with **Upload photo**, compares the result with their live score, then returns with **Live camera**.
 4. **Survey (5 min).** Each participant fills out the Google Form on their own phone (questions in `survey.md`).

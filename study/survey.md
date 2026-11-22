@@ -31,6 +31,8 @@ can change.
 - **[EXPLAIN]** I understood why I got the score I got.
 - **[FEATURES]** The list of strong/weak features (canthal tilt, philtrum, etc.) was useful.
 - **[PILLARS]** The sub-scores (Harmony, Dimorphism, Angularity, Softmax) were useful.
+- **[PLAN]** The glow-up plan gave me something concrete I would actually try.
+- **[SHOP]** I would buy at least one product from "Shop this plan".
 - **[PRIVACY]** Knowing it runs on-device (nothing uploaded) made me more comfortable.
 - **[BETTER]** *(only if PRIOR = Yes)* MogScan was better than other face-rating apps I've used.
 - **[FEELBAD]** Using MogScan made me feel worse about my appearance.

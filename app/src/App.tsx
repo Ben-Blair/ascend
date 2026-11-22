@@ -118,7 +118,8 @@ export default function App() {
           <h1>MogScan</h1>
           <p className="lede">Live facial aesthetics analysis from your camera or a photo.</p>
           <ul>
-            <li>Everything runs <b>on this device</b>. No images are uploaded or stored.</li>
+            <li>Scanning runs <b>on this device</b>. No images are uploaded or stored. The optional
+              "Shop this plan" button sends only your measurements (never your photo) to Google Gemini.</li>
             <li>Scores are a model's estimate of how one panel of 60 raters judged faces. They are not a
               measure of your worth and they carry the biases of that data.</li>
             <li>For adults (18+) only. Only scan people who have agreed to be scanned.</li>
