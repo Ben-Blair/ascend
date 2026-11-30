@@ -2,5 +2,9 @@
   "functions": {
     "api/plan.ts": { "maxDuration": 60 },
     "api/preview.ts": { "maxDuration": 60 }
-  }
+  },
+  "rewrites": [
+    { "source": "/__/auth/:path*", "destination": "https://ascend-9016b.firebaseapp.com/__/auth/:path*" },
+    { "source": "/__/firebase/:path*", "destination": "https://ascend-9016b.firebaseapp.com/__/firebase/:path*" }
+  ]
 }

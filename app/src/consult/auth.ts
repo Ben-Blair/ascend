@@ -3,9 +3,14 @@
 // app still works for demos and the user study. Firebase is loaded on demand to keep the first paint fast.
 import type { Auth, ConfirmationResult, RecaptchaVerifier, User } from 'firebase/auth'
 
+// Safari (and other browsers that partition storage) can't finish Google sign-in when the auth handler lives on
+// another site (<project>.firebaseapp.com): it fails with "missing initial state". So on the deployed site the
+// handler is served from our own domain (vercel.json proxies /__/auth and /__/firebase to firebaseapp.com) and
+// that domain is the authDomain. Locally, Vite has no such proxy, so the firebaseapp.com domain is used.
+const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
 const config = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY as string | undefined,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined,
+  authDomain: (import.meta.env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined) && (local ? import.meta.env.VITE_FIREBASE_AUTH_DOMAIN as string : location.host),
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID as string | undefined,
   appId: import.meta.env.VITE_FIREBASE_APP_ID as string | undefined,
 }
