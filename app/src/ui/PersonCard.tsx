@@ -178,7 +178,7 @@ function Shop({ plan, sex }: { plan: GlowUpPlan; sex: 'M' | 'F' }) {
   const [res, setRes] = useState<ShopResponse | null>(null)
   const all = [...plan.items, ...plan.untested]
   if (!all.length) return null
-  const req: ShopRequest = { sex, psl: plan.current, items: all.map((it) => ({ id: it.id, title: it.title,
+  const req: ShopRequest = { sex, items: all.map((it) => ({ id: it.id, title: it.title,
     reasons: it.reasons.map((r) => ({ label: r.label, you: r.you, target: r.target })) })) }
   const go = async () => {
     setState('loading')

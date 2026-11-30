@@ -39,61 +39,69 @@ interface Action {
   tips?: Record<string, string>
   /** For actions that can't be simulated: which way the action moves each feature (+1 up, -1 down). */
   dirs?: Record<string, 1 | -1>
+  /** The same effect for men, with products that don't read as makeup. */
+  forMen?: { title?: string; how: string }
 }
 
 const ACTIONS: Action[] = [
   { id: 'skincare', title: 'Start a simple skincare routine',
     how: 'Gentle cleanser, moisturiser and SPF 30+ every morning; a retinoid at night. Texture and evenness improve over 8–12 weeks.',
     features: ['skin_texture', 'skin_tone_var'],
-    tips: { skin_texture: 'Your skin texture is the main gap: prioritise the night-time retinoid (start 2–3 nights a week) and a gentle exfoliant once a week.',
-      skin_tone_var: 'Your uneven tone is the main gap: add a vitamin C serum in the morning and never skip SPF, which stops patches darkening.' } },
+    tips: { skin_texture: 'For the smoothest result, prioritise the night-time retinoid (start 2–3 nights a week) and a gentle exfoliant once a week.',
+      skin_tone_var: 'For a more even, luminous tone, add a vitamin C serum in the morning and never skip SPF.' } },
   { id: 'redness', title: 'Calm redness',
     how: 'Niacinamide or azelaic acid serum, fragrance-free products. A green-tinted primer works instantly.',
-    features: ['skin_redness'] },
+    features: ['skin_redness'],
+    forMen: { how: 'Niacinamide or azelaic acid serum and fragrance-free products. A lightly tinted sunscreen evens out redness instantly without looking like makeup.' } },
   { id: 'undereye', title: 'Brighten your under-eyes',
     how: '7–9 hours of sleep, a cold compress in the morning, and a peach-toned concealer for dark circles.',
-    features: ['under_eye'] },
+    features: ['under_eye'],
+    forMen: { how: '7–9 hours of sleep, a cold rinse or caffeine eye serum in the morning; a concealer stick made for men, tapped in with a finger, hides the rest invisibly.' } },
   { id: 'glow', title: 'Warm up your skin tone (without UV)',
     how: 'Gradual self-tanner or a light bronzer. Same glow as a tan, without the skin-cancer and ageing risk of UV.',
     features: ['skin_yellow', 'skin_lum'] },
   { id: 'jaw', title: 'Contour your jawline',
     how: 'Draw a soft line just under the jawbone with a contour pencil or bronzer and blend it downward. It deepens the jaw shadow.',
-    features: ['jaw_definition'] },
+    features: ['jaw_definition'],
+    forMen: { title: 'Sharpen your jaw shadow', how: 'A light dusting of matte bronzer just under the jawbone, blended down with a brush, deepens the jaw shadow. Nobody notices the product, only the definition.' } },
   { id: 'cheeks', title: 'Contour under your cheekbones',
     how: 'Bronzer from the ear toward the corner of the mouth, just below the cheekbone, blended upward.',
-    features: ['cheek_hollow'] },
-  { id: 'lean', title: 'Lose facial puffiness',
-    how: 'If you have fat to lose, a modest calorie deficit and strength training; less salt and alcohol, more water and sleep. This slims the lower face and reveals the jaw.',
+    features: ['cheek_hollow'],
+    forMen: { title: 'Define your cheekbones', how: 'A light dusting of matte bronzer just below the cheekbone, well blended, adds definition without looking made up.' } },
+  { id: 'lean', title: 'Reduce facial puffiness',
+    how: 'Cut back on salt and alcohol, drink more water and sleep well; if it suits your goals, strength training and a modest calorie deficit. This sharpens the lower face and jaw.',
     features: ['lower_face_fullness', 'cheek_hollow', 'jaw_definition'],
     dirs: { lower_face_fullness: -1, cheek_hollow: -1, jaw_definition: 1 },
-    tips: { lower_face_fullness: 'Your lower face reads fuller than top-rated faces, so puffiness, not bone, is the gap: cut salt and alcohol first, since water retention shows within days.',
-      jaw_definition: 'Your jaw shadow is soft: losing even a little facial fat sharpens it more than anything else.',
-      cheek_hollow: 'Your cheeks read full: leaning out is what creates the hollow under the cheekbone.' } },
+    tips: { lower_face_fullness: 'Cut back on salt and alcohol first: less water retention shows within days and sharpens your lower face fastest.',
+      jaw_definition: 'This is the quickest way to bring out your jawline: even a small change makes its shadow crisper.',
+      cheek_hollow: 'This is what brings out the contour under your cheekbones.' } },
   { id: 'brows', title: 'Fill in your brows',
     how: 'Brow pencil or tinted gel in hair-like strokes, or a professional brow tint. Darker, more defined brows frame the eyes.',
     features: ['brow_contrast', 'brow_thickness'],
-    tips: { brow_contrast: 'Your brows are lighter than your skin tone needs: go one shade darker than your hair with a tinted gel.',
-      brow_thickness: 'Your brows are thin: fill the lower edge with hair-like strokes to make them look thicker and lower.' } },
+    tips: { brow_contrast: 'A tinted gel one shade darker than your hair will make your brows frame your eyes more.',
+      brow_thickness: 'Fill the lower edge with hair-like strokes for fuller, more defined brows.' } },
   { id: 'lashes', title: 'Define your lash line',
     how: 'Tightline the upper lash line with a dark pencil, or use mascara or a lash tint.',
-    features: ['lash_line'] },
+    features: ['lash_line'],
+    forMen: { title: 'Darken your lashes', how: 'A lash tint (salon or at-home kit) darkens lashes for weeks with nothing to apply; a clear lash gel defines them day to day.' } },
   { id: 'lips', title: 'Add a little lip colour',
     how: 'A tinted balm one shade deeper than your natural lip colour, and keep lips moisturised.',
     features: ['lip_contrast', 'lip_redness'],
-    tips: { lip_contrast: 'Your lips blend into your skin: anything that adds definition to the lip line helps most.',
-      lip_redness: 'Your lip colour is pale relative to your cheeks: a rosy or berry tint closes that gap.' } },
+    tips: { lip_contrast: 'Anything that defines your lip line will make your lips stand out more.',
+      lip_redness: 'A rosy or berry tint will bring warmth to your lips and balance your colouring.' },
+    forMen: { title: 'Keep your lips smooth', how: 'A plain or SPF lip balm every day; smooth, moisturised lips look healthier and better defined.' } },
   { id: 'facialhair', title: 'Groom your facial hair', sex: 'M',
     titleFor: (more) => (more ? 'Grow even stubble' : 'Go clean-shaven'),
     how: (more) => (more
       ? 'Even 3–5 mm stubble with a clean neckline adds shadow and definition to the lower face.'
-      : 'A clean shave (or a very short, even trim) suits your face better on this model.'),
+      : 'A clean shave (or a very short, even trim) suits your face best.'),
     features: ['facial_hair'] },
   { id: 'hair', title: 'Get a haircut with texture',
     how: 'Ask for volume and texture on top with tidy sides; a matte styling product keeps it defined.',
     features: ['hair_texture', 'hair_darkness'],
     dirs: { hair_texture: 1, hair_darkness: 1 },
-    tips: { hair_texture: 'Your hair reads flat in the scan: volume and texture on top is what to ask for.',
-      hair_darkness: 'Your hair reads light against your face: a slightly darker, richer shade adds contrast.' } },
+    tips: { hair_texture: 'Ask for volume and texture on top: it adds the most to your look.',
+      hair_darkness: 'A slightly richer, deeper shade would add contrast that frames your face.' } },
   { id: 'eyes', title: 'Brighter, clearer eyes',
     how: 'Sleep, hydration, screen breaks and lubricating eye drops make the whites of the eyes brighter.',
     features: ['sclera_bright'] },
@@ -101,6 +109,10 @@ const ACTIONS: Action[] = [
     how: 'Relax your forehead and brows, keep your eyes open, and try a slight, natural smile in photos.',
     features: ['bs_*'] },
 ]
+
+/** The measurements an action can change (expression wildcards excluded). */
+export const actionFeatures = (id: string): string[] =>
+  (ACTIONS.find((a) => a.id === id)?.features ?? []).filter((f) => !f.includes('*'))
 
 /** One of this person's measurements behind an action. */
 export interface PlanReason { name: string; label: string; you: string; target: string }
@@ -165,11 +177,13 @@ export function glowUpPlan(r: Rating, sex: Sex, geo: GeoModel, fusion: FusionMod
     const reasons = reasonsFor(names, dir)
     const top = reasons[0]?.name
     const more = top !== undefined && target[top] > values[top]
+    const men = sex === 'M' ? a.forMen : undefined
     const item = {
-      id: a.id, title: a.titleFor ? a.titleFor(more) : a.title,
-      how: typeof a.how === 'function' ? a.how(more) : a.how,
+      id: a.id, title: men?.title ?? (a.titleFor ? a.titleFor(more) : a.title),
+      how: men?.how ?? (typeof a.how === 'function' ? a.how(more) : a.how),
       // A personal tip only when it is backed by one of this person's measurements.
-      tip: top ? a.tips?.[top] ?? null : null, reasons,
+      // (The makeup-based tips don't apply to the men's version of a step.)
+      tip: top && !men ? a.tips?.[top] ?? null : null, reasons,
     }
     if (UNTESTED.has(a.id)) {
       // No photo edit can simulate these, so no prediction; offer them only when the person's own

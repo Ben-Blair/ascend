@@ -147,3 +147,40 @@ export const GROUP_LABELS: Record<string, string> = {
   depth: 'Profile depth (3D)', symmetry: 'Symmetry', shape: 'Whole-face shape', skin: 'Skin', colouring: 'Colouring & contrast',
   hair: 'Hair & grooming', leanness: 'Leanness', expression: 'Expression',
 }
+
+/** Everyday names for the consultation's "See my measurements" view (the research view keeps the technical ones). */
+export const PLAIN_LABELS: Record<string, string> = {
+  canthal_tilt: 'Eye tilt', canthal_asym: 'Eye tilt evenness', eye_spacing: 'Eye spacing', intercanthal_eye: 'Gap between the eyes',
+  eye_width: 'Eye size', eye_aspect: 'Eye openness', iris_fill: 'Iris size', scleral_show: 'White below the iris',
+  upper_scleral: 'White above the iris', brow_eye: 'Brow height', brow_tilt: 'Brow angle', brow_thickness: 'Brow thickness',
+  brow_length: 'Brow length', brow_gap: 'Gap between the brows', nose_intercanthal: 'Nose width', nose_length: 'Nose length',
+  nose_bridge: 'Nose bridge width', nose_tip_width: 'Nose tip', mouth_nose: 'Mouth width', lip_ratio: 'Lower vs upper lip',
+  lip_fullness: 'Lip fullness', cupid_bow: "Cupid's bow", mouth_tilt: 'Mouth corners', philtrum_lower: 'Space above the upper lip',
+  chin_philtrum: 'Chin vs upper-lip length', chin_height: 'Chin height', chin_width: 'Chin shape', jaw_cheek: 'Jaw vs cheekbone width',
+  jaw_angle: 'Jaw angle', jaw_frame: 'Jaw width', chin_angle: 'Chin taper', ramus: 'Height of the back of the jaw',
+  fwhr: 'Face width vs height', midface_ratio: 'Midface length', lower_third: 'Lower face length', upper_third: 'Forehead height',
+  face_lw: 'Face shape', temple_cheek: 'Temple width', cheekbone_height: 'Cheekbone height', lower_face_fullness: 'Lower-face fullness',
+  nasal_projection: 'Nose projection', chin_projection: 'Chin projection', lip_projection: 'Lip position in profile',
+  malar_projection: 'Cheekbone projection', orbital_depth: 'Eye depth', forehead_slope: 'Forehead slope', facial_convexity: 'Profile shape',
+  face_depth: 'Face depth', orbital_vector: 'Cheek vs eye position', midface_projection: 'Midface projection',
+  symmetry: 'Overall symmetry', sym_eyes: 'Eye symmetry', sym_brows: 'Brow symmetry', sym_nose: 'Nose symmetry',
+  sym_mouth: 'Mouth symmetry', sym_jaw: 'Jaw symmetry', skin_lum: 'Skin brightness', skin_tone_var: 'Skin-tone evenness',
+  skin_texture: 'Skin smoothness', skin_redness: 'Skin redness', skin_yellow: 'Skin undertone', under_eye: 'Under-eye brightness',
+  lip_contrast: 'Lip contrast', lip_redness: 'Lip colour', eye_contrast: 'Eye contrast', sclera_bright: 'Whites of the eyes',
+  brow_contrast: 'Brow darkness', lash_line: 'Lash darkness', iris_lightness: 'Eye colour (light vs dark)', iris_blue: 'Eye colour (blue vs brown)',
+  hair_darkness: 'Hair darkness', hair_texture: 'Hair texture', facial_hair: 'Facial hair', jaw_definition: 'Jawline definition',
+  cheek_hollow: 'Cheek fullness',
+}
+
+/** Plain ends for the measurements view, where the technical description uses community slang or jargon. */
+export const PLAIN_ENDS: Record<string, [string, string]> = {
+  eye_aspect: ['hooded eyes', 'open, round eyes'],
+  iris_fill: ['more white beside the iris', 'iris fills the eye'],
+  canthal_tilt: ['level or downturned outer corners', 'upturned outer corners'],
+  jaw_cheek: ['cheekbones wider than the jaw', 'jaw as wide as the cheekbones'],
+  orbital_vector: ['cheeks set behind the eyes', 'cheeks set ahead of the eyes'],
+  facial_convexity: ['curved profile', 'straight profile'],
+  midface_projection: ['flatter midface', 'forward midface'],
+  lip_projection: ['lips set back', 'lips set forward'],
+  skin_redness: ['paler skin', 'rosier skin'],
+}

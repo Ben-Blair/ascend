@@ -60,9 +60,24 @@ html.al-mode #root { height: auto; min-height: 100%; }
   margin-left: 6px; vertical-align: super; color: var(--al-amber);
 }
 
-.al-row { display: flex; animation: al-in .28s ease-out both; }
-.al-row.bot { justify-content: flex-start; padding-left: 10px; }
-.al-row.user { justify-content: flex-end; padding-right: 10px; }
+/* A new message, iMessage-style: its slot grows open (so everything above glides up instead of jumping), and the
+   bubble settles in from its tail corner a beat later. A reply grows out of the typing bubble's height, so the
+   dots turn into the message instead of vanishing first. */
+.al-wrap { display: grid; grid-template-rows: 1fr; animation: al-grow .44s cubic-bezier(.3, .7, .2, 1) both; }
+.al-wrap.from-typing { animation-name: al-grow-typing; min-height: 44px; }  /* the typing bubble's height */
+@keyframes al-grow { from { grid-template-rows: 0fr; margin-top: -14px; } to { grid-template-rows: 1fr; margin-top: 0; } }
+@keyframes al-grow-typing { from { grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
+.al-wrap > .al-row { min-height: 0; overflow: hidden; }
+.al-wrap .al-bubble, .al-wrap .al-card { animation: al-pop .52s cubic-bezier(.2, .9, .3, 1.06) .06s both; transform-origin: top left; }
+.al-wrap .al-row.user .al-bubble { transform-origin: top right; }
+/* The grey bubble stays put where the dots were; only the words fade in, so the dots turn into the message. */
+.al-wrap.from-typing .al-bubble.bot { animation: al-text .42s ease-out both; }
+.al-wrap.from-typing .al-card { animation-delay: 0s; }
+@keyframes al-pop { from { opacity: 0; transform: translateY(6px) scale(.86); } 55% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes al-text { from { color: transparent; } }
+.al-row { display: flex; }
+.al-row.bot { justify-content: flex-start; padding-left: 12px; }
+.al-row.user { justify-content: flex-end; padding-right: 12px; }
 @keyframes al-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
 
 .al-bubble { position: relative; max-width: min(78%, 560px); padding: 15px 22px; font-weight: 380; overflow-wrap: anywhere; }
@@ -89,7 +104,7 @@ html.al-mode #root { height: auto; min-height: 100%; }
 .al-status.done { color: var(--al-good); font-weight: 600; }
 
 /* Answer pills */
-.al-choices { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-right: 10px; animation: al-in .3s ease-out both; }
+.al-choices { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-right: 10px; animation: al-in .5s cubic-bezier(.2, .9, .3, 1) .12s both; }
 .al .al-pill {
   background: var(--al-pill); color: var(--al-amber); font-weight: 750; padding: 15px 22px; border-radius: 28px; cursor: pointer;
   transition: background .15s, transform .1s; text-align: center;
@@ -97,41 +112,44 @@ html.al-mode #root { height: auto; min-height: 100%; }
 .al .al-pill:hover { background: var(--al-pill-hover); }
 .al .al-pill:active { transform: scale(.97); }
 
+/* Typed answers (phone number, email, code): a Messages-style compose box on the right */
+.al-compose {
+  align-self: flex-end; width: min(100% - 10px, 380px); margin-right: 10px; display: flex; align-items: center; gap: 6px;
+  border: 1.5px solid #d6d6d6; border-radius: 28px; padding: 5px 5px 5px 20px; background: #fff; animation: al-in .3s ease-out both;
+}
+.al-compose:focus-within { border-color: #111; }
+.al-compose input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 17px; background: none; color: #000; padding: 9px 0; }
+.al .al-compose button {
+  flex: none; width: 40px; height: 40px; border-radius: 50%; background: #000; color: #fff; display: grid; place-items: center; cursor: pointer;
+}
+.al .al-compose button:disabled { background: #cfcfcf; cursor: default; }
+.al-menu-who { padding: 10px 12px 6px; font-size: 13px; color: var(--al-muted); overflow-wrap: anywhere; }
+.al-search { display: block; width: 100%; height: 64px; border: 0; margin-top: 10px; }
+
 /* Cards (results) */
 .al-card {
   width: min(100%, 560px); background: #fff; border: 1px solid var(--al-line); border-radius: 0 28px 28px 28px;
   padding: 20px 22px; box-shadow: 0 1px 2px rgba(0,0,0,.03);
 }
-.al-score-top { display: flex; align-items: center; gap: 18px; }
-.al-score-num { font-family: 'Fraunces Variable', Georgia, serif; font-weight: 800; font-size: 64px; line-height: .9; letter-spacing: -.03em; }
-.al-score-num small { font-family: 'Inter Variable', sans-serif; font-size: 18px; font-weight: 500; color: var(--al-muted); margin-left: 2px; letter-spacing: 0; }
-.al-score-meta { display: flex; flex-direction: column; gap: 4px; }
-.al-score-meta b { font-size: 20px; font-weight: 700; }
-.al-score-meta span { color: var(--al-muted); font-size: 14px; }
-.al-pillars { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
-.al-pillar { display: grid; grid-template-columns: 96px 1fr 30px; align-items: center; gap: 12px; font-size: 14px; }
-.al-pillar b { text-align: right; font-variant-numeric: tabular-nums; }
-.al-bar { height: 6px; background: #f0ebe1; border-radius: 6px; overflow: hidden; }
-.al-bar i { display: block; height: 100%; background: var(--al-amber); border-radius: 6px; }
 
 .al-region-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .al-region-head b { font-size: 19px; font-weight: 700; }
-.al-chip { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 20px; background: #f1f1f1; color: #444; font-variant-numeric: tabular-nums; }
-.al-chip.good { background: #e6f4ea; color: var(--al-good); }
-.al-chip.bad { background: #fdece2; color: var(--al-bad); }
 .al-verdict { margin: 6px 0 12px; color: #333; }
 .al-region ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .al-region li { display: flex; gap: 12px; }
 .al-dot { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; margin-top: 1px; }
 .al-dot.good { background: #e6f4ea; color: var(--al-good); }
-.al-dot.bad { background: #fdece2; color: var(--al-bad); }
+.al-dot.tip { background: #F6ECD9; color: #C07F00; }
+.al-card-kicker { display: block; color: var(--al-muted); font-size: 14px; margin-bottom: 10px; }
+.al-strengths ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.al-strengths li { display: flex; align-items: center; gap: 10px; font-size: 16px; }
 .al-row-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; }
 .al-row-head b { font-weight: 600; }
 .al-row-head span { color: var(--al-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .al-region li p { margin: 2px 0 0; font-size: 14px; color: #444; }
 
 .al-plan-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid var(--al-line); }
-.al-plan-head span { color: var(--al-muted); font-size: 14px; }
+.al-plan-head span { font-size: 18px; font-weight: 700; }
 .al-plan-head b { font-size: 20px; font-variant-numeric: tabular-nums; }
 .al-plan-head em { font-style: normal; color: var(--al-good); }
 .al-plan ol { list-style: none; margin: 0; padding: 0; }
@@ -140,7 +158,7 @@ html.al-mode #root { height: auto; min-height: 100%; }
 .al-step { display: flex; align-items: center; gap: 10px; }
 .al-step span { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--al-pill); color: var(--al-amber); font-size: 13px; font-weight: 800; display: grid; place-items: center; }
 .al-step b { flex: 1; font-weight: 650; }
-.al-step em { font-style: normal; color: var(--al-good); font-weight: 700; font-variant-numeric: tabular-nums; }
+.al-step em { font-style: normal; color: #C07F00; background: #F6ECD9; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
 .al-plan p { margin: 6px 0 0 34px; font-size: 14.5px; color: #333; }
 .al-plan p.al-tip { color: #000; }
 .al-plan small { display: block; margin: 6px 0 0 34px; color: var(--al-muted); font-size: 12.5px; }
@@ -155,16 +173,32 @@ html.al-mode #root { height: auto; min-height: 100%; }
   border-radius: 16px; background: #faf6ee; text-decoration: none; color: #000; transition: background .15s;
 }
 .al-product:hover { background: var(--al-pill); }
-.al-product span { display: flex; flex-direction: column; }
+.al-product span { flex: 1; display: flex; flex-direction: column; }
+.al-thumb {
+  flex: none; width: 64px; height: 64px; border-radius: 12px; background: #fff; overflow: hidden; display: grid; place-items: center;
+  border: 1px solid #eee5d3;
+}
+.al-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.al-thumb span { font-family: 'Fraunces Variable', Georgia, serif; font-weight: 700; font-size: 24px; color: var(--al-amber); }
 .al-product small { color: var(--al-muted); font-size: 13px; }
 .al-product em { flex: none; font-style: normal; color: var(--al-amber); font-weight: 700; font-size: 13px; }
 .al-fine { margin: 12px 0 0; font-size: 12px; color: var(--al-muted); }
 
 .al-all details { border-bottom: 1px solid #f2f2f2; padding: 10px 0; }
 .al-all summary { cursor: pointer; font-weight: 600; }
-.al-all table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
-.al-all td { padding: 5px 4px; border-top: 1px solid #f5f5f5; }
-.al-all td:not(:first-child) { text-align: right; white-space: nowrap; }
+.al-all-intro { margin: 0 0 6px; font-size: 14px; color: #333; }
+.al-all ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.al-scale-head { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.al-scale-head b { font-weight: 600; }
+.al-scale-head span { color: var(--al-amber); font-weight: 600; font-size: 13px; text-align: right; }
+.al-scale-track { position: relative; height: 6px; border-radius: 6px; background: #eee; margin: 8px 0 4px; }
+.al-scale-band { position: absolute; left: 37.5%; width: 25%; top: 0; bottom: 0; background: #e2d3b4; border-radius: 6px; }
+.al-scale-dot {
+  position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: #111; border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #111; transform: translate(-50%, -50%);
+}
+.al-scale-ends { display: flex; justify-content: space-between; gap: 12px; font-size: 11.5px; color: var(--al-muted); }
+.al-scale-ends span:last-child { text-align: right; }
 .al-all .muted { color: var(--al-muted); }
 .al-all .good { color: var(--al-good); }
 .al-all .bad { color: var(--al-bad); }
@@ -199,10 +233,13 @@ html.al-mode #root { height: auto; min-height: 100%; }
   .al-bubble { max-width: 86%; padding: 13px 18px; }
   .al .al-pill { padding: 13px 18px; }
   .al-card { padding: 16px 16px; }
-  .al-score-num { font-size: 54px; }
-  .al-pillar { grid-template-columns: 84px 1fr 28px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .al-row, .al-choices { animation: none; }
+  .al-wrap, .al-wrap .al-bubble, .al-wrap .al-card, .al-choices, .al-compose { animation: none; }
   .al-scanline { animation: none; display: none; }
 }
+
+.al-ba { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.al-ba figure { margin: 0; }
+.al-ba img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; background: #f1f1f1; }
+.al-ba figcaption { font-size: 13px; color: var(--al-muted); text-align: center; margin-top: 6px; }
