@@ -433,6 +433,7 @@ export default function Consult() {
       await sendEmailLink(email).finally(() => setTyping(false))
       check()
       await bot(<>Sent! Open the email to <b>{email}</b> and tap the link. I'll carry on here as soon as you do.</>, 300)
+      await bot(<>Don't see it within a minute? Check your <b>spam or junk</b> folder. It comes from Ascend Labs.</>, 600)
       // Firebase shares the session between tabs, so this tab continues when the link's tab signs in.
       const done = nextSignIn()
       const v = await Promise.race([done, choose([{ label: 'Use another way', value: '__back' }])])
