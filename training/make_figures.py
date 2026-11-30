@@ -156,7 +156,7 @@ def write_study_macros():
         paying = sum(v for k, v in pay.items() if not str(k).lower().startswith("nothing"))
         vals = {"studyN": s["n"], "susMean": f"{s['sus']['mean']:.1f}", "susSD": f"{s['sus']['sd']:.1f}",
                 "npsScore": f"{s['nps']['score']:+.0f}", "payPct": f"{paying / max(1, s['n']) * 100:.0f}"}
-        for k in ("ACC", "STABLE", "EXPLAIN", "FEATURES", "PILLARS", "PLAN", "SHOP", "PRIVACY", "BETTER", "FEELBAD"):
+        for k in ("TAILORED", "EXPLAIN", "STRENGTHS", "TONE", "PREVIEW", "PLAN", "SHOP", "PRIVACY", "BETTER", "FEELBAD"):
             if k in lk:
                 vals[f"agree{k.title()}"] = f"{lk[k]['agree_pct']:.0f}"
                 vals[f"mean{k.title()}"] = f"{lk[k]['mean']:.2f}"

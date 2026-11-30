@@ -24,20 +24,20 @@ can change.
 - **[SUS9]** I felt very confident using the system.
 - **[SUS10]** I needed to learn a lot of things before I could get going with this system.
 
-## Section 3: MogScan specifically
+## Section 3: Ascend Labs specifically
 *Linear scale 1 (Strongly disagree) to 5 (Strongly agree)*
-- **[ACC]** The overall score felt accurate.
-- **[STABLE]** The score stayed consistent while I held still.
-- **[EXPLAIN]** I understood why I got the score I got.
-- **[FEATURES]** The list of strong/weak features (canthal tilt, philtrum, etc.) was useful.
-- **[PILLARS]** The sub-scores (Harmony, Dimorphism, Angularity, Softmax) were useful.
-- **[PLAN]** The glow-up plan gave me something concrete I would actually try.
-- **[SHOP]** I would buy at least one product from "Shop this plan".
-- **[PRIVACY]** Knowing it runs on-device (nothing uploaded) made me more comfortable.
-- **[BETTER]** *(only if PRIOR = Yes)* MogScan was better than other face-rating apps I've used.
-- **[FEELBAD]** Using MogScan made me feel worse about my appearance.
-- **[NPS]** How likely are you to recommend MogScan to a friend? *Linear scale 0–10*
-- **[PAY]** What would you pay for a version with progress tracking and a glow-up plan? *Multiple choice:
+- **[TAILORED]** The recommendations felt made for my face, not generic.
+- **[EXPLAIN]** I understood why each step was recommended for me.
+- **[STRENGTHS]** The "What's working for you" section felt accurate.
+- **[TONE]** The tone felt encouraging, not judgmental.
+- **[PREVIEW]** *(only if you viewed the AI preview)* The AI preview looked realistic and still like me.
+- **[PLAN]** The routine gave me something concrete I would actually try.
+- **[SHOP]** I would buy at least one of the products picked for me.
+- **[PRIVACY]** I was comfortable with how my photo was handled.
+- **[BETTER]** *(only if PRIOR = Yes)* Ascend Labs was better than other face-rating apps I've used.
+- **[FEELBAD]** Using Ascend Labs made me feel worse about my appearance.
+- **[NPS]** How likely are you to recommend Ascend Labs to a friend? *Linear scale 0–10*
+- **[PAY]** What would you pay for a version with progress tracking and an updated routine? *Multiple choice:
   Nothing, $1–3 one-time, $3–5/month, $5–10/month, More than $10/month*
 
 ## Section 4: Open-ended

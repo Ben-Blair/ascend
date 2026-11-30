@@ -15,7 +15,7 @@
 \newcommand{\pending}[1]{\textcolor{todo}{\textbf{[#1]}}}
 \newcommand{\studyval}[1]{\ifdefined\studyPending(in progress)\else#1\fi}
 % Product links (update after deploying)
-\newcommand{\liveURL}{\url{https://mogscan-app.vercel.app}}
+\newcommand{\liveURL}{\url{https://ascendlabs-app.vercel.app}}
 \newcommand{\repoURL}{\url{https://github.com/Ben-Blair/mogscan}}
 
 \settopmatter{printacmref=false}
@@ -25,7 +25,7 @@
 \emergencystretch=1.5em
 \begin{document}
 
-\title{MogScan: Real-Time, Multi-Person, Explainable Facial-Aesthetics Scoring on a Commodity Webcam}
+\title{Ascend Labs: Score-Free, Personalized Grooming Routines from a Validated, Explainable Facial-Aesthetics Model}
 \subtitle{Final Project --- Startup / Product Track (Modified YC Application)}
 
 \author{Ben Blair}
@@ -39,43 +39,39 @@
 \begin{abstract}
 Face-rating (``looksmaxxing'') apps are some of the most downloaded AI consumer products of the last two
 years. Omoggle, a webcam ``mog battle'' site, recently spread across Twitch. Current products, however,
-turn ratings into competitions or shallow category scores, give a number without a credible explanation, usually upload the user's selfie
-to a server, and do not show that their scores agree with real human judgements. We built
-\textbf{MogScan}, a browser app that takes a live USB webcam feed or an uploaded photo and gives each face (up to
-six), a live PSL score (1--8), a community tier (Sub5 \dots\ HTN, Chadlite, Chad), and a ranked list of
-the measured facial features that raise or lower that score, from canthal tilt and FWHR to orbital vector,
-skin texture and jawline definition. Processing runs fully on-device. The pipeline frontalizes MediaPipe's
+turn ratings into competitions or shallow category scores, give a number without a credible explanation, list a
+person's ``flaws'', and do not show that their judgements agree with real human ratings. We built
+\textbf{Ascend Labs}, a mobile-first web app that holds a short chat-style consultation, takes one selfie, and
+returns a \emph{personalized grooming and skincare routine}, without ever showing a score or naming a flaw. The
+person sees what is already working for them, then only the non-surgical steps that our measurements say will help
+most, each with a plain-language impact label. Underneath, an on-device pipeline frontalizes MediaPipe's
 478-landmark face mesh and computes \nFeatures{} inputs: \nGeometry{} geometric, 3D-depth and symmetry
 measurements, \nShape{} whole-face shape features, \nPixel{} skin, colouring, hair and leanness features from
-the pixels, and \nExpression{} expression blendshapes. It then combines an explainable, sign-constrained
-ridge model over all of them with a fine-tuned MobileNetV3. On the official SCUT-FBP5500 60/40 split, our fused model reaches Pearson $r=\fusedR$ against
-the mean of 60 human raters. That is higher than the dataset's published ResNeXt-50 baseline ($r=0.8777$), and the model
-runs in real time in a browser tab. Each person also gets a glow-up plan of non-surgical actions whose effect
-was measured by simulating them on 300 held-out photos, and an opt-in \emph{Shop this plan} step in which a
-generative model (Google Gemini) turns the plan and the person's measurements, never the photo, into personal
-explanations and product picks linked to Amazon, which is also our revenue model. We report subgroup bias,
-which ``looksmax rules'' do and do not match human ratings, and our user-study design. The app is live at
+the pixels, and \nExpression{} expression blendshapes. It combines an explainable, sign-constrained
+ridge model over all of them with a fine-tuned MobileNetV3. On the official SCUT-FBP5500 60/40 split, this internal
+model reaches Pearson $r=\fusedR$ against the mean of 60 human raters, higher than the dataset's published
+ResNeXt-50 baseline ($r=0.8777$). We use it to choose recommendations, not to judge people: every routine step was
+measured by simulating it on 300 held-out photos. Generative AI (Google Gemini) adds two opt-in steps: product picks
+linked to Amazon, which is our revenue model, and an AI ``after'' preview of the routine on the person's photo,
+which is shown only if an on-device landmark check confirms the face itself was not changed. We report subgroup
+bias, which ``looksmax rules'' do and do not match human ratings, and our user-study design. The app is live at
 \liveURL.
 \end{abstract}
 
 \maketitle
 
 % ---------------------------------------------------------------------------------------------------
-\begin{figure}[t]
+\begin{figure*}[t]
   \centering
-  \IfFileExists{figures/hero.png}{%
-    \includegraphics[width=\linewidth]{figures/hero.png}%
-  }{%
-    \fbox{\parbox[c][4.2cm][c]{0.95\linewidth}{\centering\pending{Insert figures/hero.png: MogScan screenshot
-    of one consenting person with the card showing}}}%
-  }
-  \caption{MogScan scoring a face. After a two-second scan the face gets a locked PSL score
-  and tier. The side card shows four pillar sub-scores, the top three strengths and things to improve, and the
-  person's measured ``potential'' if they follow the glow-up plan. Every measurement and every model weight is
-  one click away. (Demo images in this paper are AI-generated, public-domain faces of people who do not exist.)}
-  \Description{Screenshot of the MogScan web app with face boxes, PSL scores and feature cards.}
+  \includegraphics[width=\textwidth]{figures/hero.png}
+  \caption{The Ascend Labs consultation on a phone. Left to right: the on-device examination with the 478-point
+  mesh; ``What's working for you'' and the first area of the face, where the only suggestions are actions; the
+  personalized routine with impact labels and the share of 300 test faces each step helped; product picks. No score,
+  percentile or flaw is shown anywhere. (Demo images in this paper are AI-generated, public-domain faces of people
+  who do not exist.)}
+  \Description{Four phone screenshots of the Ascend Labs chat: face scan, strengths, routine and products.}
   \label{fig:teaser}
-\end{figure}
+\end{figure*}
 
 \section{Introduction}
 
@@ -85,40 +81,42 @@ into a large consumer AI market. Industry reporting put the leading face-rating 
 7 million downloads and roughly \$500K per month in subscription revenue by mid-2024~\cite{plisio2026looksmax}.
 In 2026 \emph{Omoggle}, an Omegle-style site that pairs two strangers on webcam and declares a ``mogger'',
 spread across Twitch after streamers such as xQc and Asmongold played it on stream~\cite{dexerto2026omoggle}.
-The demand is clear. People want to know where they stand on the community's PSL scale and, more importantly, \emph{why}.
-Omoggle turns this into a competition between strangers. We think most people want the opposite: a private,
-detailed assessment of their own face.
+The demand is clear: people want to know how to look their best, and why. Omoggle turns this into a
+competition between strangers, and most apps answer with a number and a list of weaknesses. We think most
+people want the opposite: a private, encouraging plan for their own face that tells them what to do.
 
 The products serving this demand have four recurring problems:
 (1) \textbf{shallow measurement}: selfie apps rate one photo on a handful of categories, and Omoggle reduces a face to a duel result;
 (2) \textbf{unexplained numbers}: the scores are opaque, or the ``feature analysis'' is generic text;
 (3) \textbf{privacy}: most apps upload a face photo to a server;
 (4) \textbf{no validation}: we found no competitor that reports how well its scores agree with human
-raters. Coverage of Omoggle notes that camera angle and distance easily flip its results~\cite{dexerto2026omoggle}.
+raters. Coverage of Omoggle notes that camera angle and distance easily flip its results~\cite{dexerto2026omoggle};
+(5) \textbf{harsh framing}: a number and a list of flaws, which reviewers warn can feed body
+dissatisfaction~\cite{bark2026psl}.
 
 \paragraph{What we built.}
-MogScan is a web app with two inputs: a live camera (any USB webcam, picked from the camera menu) or an
-uploaded photo. Every face in view is scored live (Figure~\ref{fig:teaser}). For each person MogScan shows:
+Ascend Labs is a mobile-first web app that works like a short consultation in a messaging thread
+(Figure~\ref{fig:teaser}). It confirms the person is 18+, asks which sex to calibrate for and what they would like
+help with, then takes a selfie or an uploaded photo. The face is examined on the device, and the person gets:
 \begin{itemize}[leftmargin=*,nosep]
-  \item a \textbf{PSL score} (1--8), the percentile, and the community tier (Sub3, Sub5, LTN, MTN, HTN, Chadlite, Chad, Adamlite+;
-        female variants LTB/MTB/HTB, Stacylite, Stacy);
-  \item the \textbf{top three strengths and weaknesses}, each with its measured value, its effect on the score in PSL points,
-        the average of top-rated faces, and the community's reference range;
-  \item a \textbf{glow-up plan}: non-surgical actions (skincare, contouring the jawline, filling in brows,
-        grooming, losing facial puffiness, \dots) ranked by the score gain the model predicts for this face, each
-        with a predicted score, plus an overall ``potential'' score (\S\ref{sec:glowup});
-  \item \textbf{Shop this plan} (opt-in): Gemini writes a short explanation of each plan step tied to the
-        person's numbers and picks product types, which become Amazon links (\S\ref{sec:shop});
-  \item five \textbf{pillar sub-scores} modelled on the looksmax community's breakdown (Harmony, Dimorphism,
-        Angularity/leanness, Softmax, Expression);
-  \item all \textbf{\nFeatures{} inputs} on demand, grouped, each with its value, its learned weights and its
-        effect on the score, available on demand.
+  \item \textbf{What's working for you}: their strongest measured features, in plain words (``Defined lashes'',
+        ``Well-spaced eyes'');
+  \item an \textbf{area-by-area walkthrough}, starting with what they asked about, listing strengths and, for
+        weaker measurements, only the action that improves them. Measurements no action can change (bone
+        structure) are never mentioned;
+  \item a \textbf{personalized routine}: non-surgical steps (skincare, contouring the jawline, filling in brows,
+        grooming, \dots) ranked by the improvement the model predicts for this face, labelled \emph{High impact},
+        \emph{Medium impact} or \emph{Small boost}, each with the share of 300 test faces it helped (\S\ref{sec:glowup});
+  \item an opt-in \textbf{AI preview}: Gemini's image model applies only the routine's steps to their photo, and
+        the result is shown only if the face's landmarks did not move (\S\ref{sec:preview});
+  \item opt-in \textbf{product picks}: Gemini writes a short, encouraging note for each step and picks product
+        types, which become Amazon links (\S\ref{sec:shop}).
 \end{itemize}
-The interface is deliberately minimal. There is no competitive mode, ranking or leaderboard: if several
-people are in view, each is scored on their own. Study builds add a Record button that exports an anonymized
-numeric session log for our user study. Scanning happens entirely on the device; no image ever leaves it.
-Only if the user presses \emph{Shop this plan} are the plan's action names and measurements (a few numbers)
-sent to our server and on to Gemini.
+There is no score, percentile, tier or ``things holding you back'' list. The fused attractiveness model still runs,
+because it is what tells us which steps help, but it is an internal engine. The original live-camera,
+multi-person interface, which shows the scores, remains available as a research view (\texttt{?classic}) for
+our evaluation and is not linked from the product. Analysis happens on the device. The photo leaves it only if the
+person asks for the AI preview; product picks send a few step names and measurements, never the photo.
 
 \paragraph{Contributions.}
 \begin{enumerate}[leftmargin=*,nosep]
@@ -130,9 +128,12 @@ sent to our server and on to Gemini.
         \nGroups{} feature groups adds.
   \item An evaluation on SCUT-FBP5500: accuracy against human raters, subgroup bias, and a
         data-driven check of popular looksmax rules.
-  \item A grounded use of generative AI: the LLM never judges the face; it only explains and shops for
+  \item A grounded use of generative AI: the LLM never judges the face. It only explains and shops for
         actions that the measured pipeline already chose, with validated, schema-constrained output
-        (\S\ref{sec:shop}).
+        (\S\ref{sec:shop}), and its image model only illustrates those actions, with an on-device landmark check that
+        rejects any preview that reshapes the face (\S\ref{sec:preview}).
+  \item A score-free product design: the person sees strengths and actions only, and the advice is
+        constructed so it cannot list an unfixable flaw or contradict itself.
   \item A user-study protocol and instrumentation (SUS, NPS, Likert items, on-device session logs) that turns
         participant data into every number in this paper automatically (\S\ref{sec:study}).
 \end{enumerate}
@@ -142,87 +143,88 @@ sent to our server and on to Gemini.
 \label{sec:yc}
 
 \paragraph{Describe what your company does in 50 characters or less.}
-Private, explainable face ratings, live.
+Personal grooming routines from one selfie.
 
 \paragraph{One-liner.}
-MogScan tells you, privately and live, how a face-rating panel would score your face, exactly \emph{why},
-and what to do (and buy) to improve it.
+Ascend Labs looks at one selfie and tells you what is already working for you, which non-surgical steps will
+help your face most, what they could look like on you, and what to buy, without ever giving you a score.
 
 \paragraph{What is your company going to make?}
-A camera-or-photo product that rates a face in real time and explains the score with \nFeatures{} measured
-features. The first product is the free web app described in this paper. Next comes a mobile app with
-progress tracking and a side-profile scan.
+A selfie-based consultation that turns \nFeatures{} measured features into a personalized, tested grooming
+and skincare routine with matching products. The first product is the free web app described in this paper.
+Next comes a mobile app with progress tracking and a side-profile scan.
 
 \paragraph{Why did you pick this idea? Why now?}
 Two things came together in 2026. First, demand: Omoggle and the selfie raters showed that live face rating has mass
-appeal~\cite{dexerto2026omoggle,plisio2026looksmax}, but both frame it as competition or a bare number. Second, capability: browser ML
+appeal~\cite{dexerto2026omoggle,plisio2026looksmax}, but both frame it as competition, a bare number, or a list of flaws. Second, capability: browser ML
 (MediaPipe Tasks~\cite{kartynnik2019facemesh}, ONNX Runtime Web) is now fast enough to run a 478-point face
-mesh for six people \emph{and} a CNN on a laptop, without a server. That makes ``on-device, nothing
-uploaded'' free for us to offer and costly for server-based competitors to match.
+mesh \emph{and} a CNN on a phone, without a server, and image models can now edit a photo realistically
+enough to preview a routine. That makes the measurement free for us to run and lets us show people the result
+of a plan, not just describe it.
 
 \paragraph{Who are your users and how do you know they need it?}
 (a) 18--25-year-olds in the looksmaxxing community, who already pay \$4--\$10 per week for selfie
 raters~\cite{hyscaler2026looksmax,appstore2026looksmaxpsl}; (b) people tracking the effect of grooming,
 skin care or weight loss on their face. Evidence from our own study is in \S\ref{sec:study}:
-our study measures usability (SUS), perceived accuracy and usefulness, wellbeing impact and willingness to pay.
+our study measures usability (SUS), whether the routine feels tailored and encouraging, wellbeing impact and willingness to pay.
 
 \paragraph{Who are your competitors? What do you understand that they don't?}
-See Table~\ref{tab:competitors}. Our insight is that \emph{explanations are the product}. Users do not
-just want a number. They want to know \emph{which} features help or hurt them. Explanations
-only earn trust if they agree with the evidence, so we validate the score against human raters and build
-the explanation model so that its signs cannot contradict the data (\S\ref{sec:geo}).
+See Table~\ref{tab:competitors}. Our insight is that \emph{the plan is the product, not the score}. People
+do not need a number or a list of flaws; they want to know what to do. A plan only earns trust if it is grounded,
+so we validate the underlying model against human raters, build the explanation model so that its signs cannot
+contradict the data (\S\ref{sec:geo}), and only recommend steps that measurably helped most test faces.
 
 \paragraph{How will you make money?}
-Two revenue streams. (1) \textbf{Affiliate commerce}, live today: every product in \emph{Shop this plan} is an
+Two revenue streams. (1) \textbf{Affiliate commerce}, live today: every product picked for a routine is an
 Amazon link carrying our Associates tag, so we earn a commission (typically a few percent for beauty and
 grooming products~\cite{amazon2026associates}) when someone buys what their plan recommends, at no cost to them.
 Revenue is tied to helping the user act on the plan rather than to keeping them anxious and subscribed. (2)
-\textbf{MogScan Pro} at \$4.99/month (planned) adds history, progress tracking against the plan, and a
+\textbf{Ascend Labs Pro} at \$4.99/month (planned) adds history, progress tracking against the plan, and a
 side-profile scan, cheaper than the \$4--\$10 \emph{per week} the incumbents
-charge~\cite{hyscaler2026looksmax}. Costs are close to zero: scanning runs on the user's device, and one Gemini
-Flash-Lite call per opt-in shopping request costs a fraction of a cent.
+charge~\cite{hyscaler2026looksmax}. Costs are low: analysis runs on the user's device, one Gemini Flash-Lite
+call per opt-in shopping request costs a fraction of a cent, and an opt-in AI preview is one image-model call.
 
 \paragraph{Traction so far.}
 A deployed, working product that anyone can try at \liveURL; an accuracy result above the dataset's published
-baseline ($r=\fusedR$); a glow-up plan whose predictions were measured on 300 held-out faces; and a running
+baseline ($r=\fusedR$); a routine whose steps were measured on 300 held-out faces; and a running
 user study (\S\ref{sec:study}). We are reporting usage and study results only once they are collected; we do not
 estimate them.
 
 \paragraph{Product demo.}
-Try it: \liveURL{} (Chrome or Edge on a laptop; allow the camera or click \emph{Upload photo}). Code:
-\repoURL. Demo video: \texttt{MogScan\_Demo.mp4}, submitted with this document. Screenshots:
-Figure~\ref{fig:teaser} (one face, card and potential), Figure~\ref{fig:group} (several faces in one photo),
-Figure~\ref{fig:plan} (glow-up plan) and Figure~\ref{fig:shop} (Shop this plan).
+Try it: \liveURL{} (any phone or laptop browser; take a selfie or upload a photo). Code:
+\repoURL. Demo video: submitted with this document. Screenshots: Figure~\ref{fig:teaser} (the consultation),
+Figure~\ref{fig:plan} (routine), Figure~\ref{fig:shop} (product picks) and Figure~\ref{fig:group} (the research view).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/group.png}
-\caption{Several people in one photo: every face gets its own label and card; there is no ranking between them.}
+\caption{The research view (\texttt{?classic}), used for our evaluation: the same engine scores every face in a
+photo or live camera feed. Scores are visible here and nowhere in the product.}
 \Description{Screenshot with three faces, each labelled with a PSL score and tier.}
 \label{fig:group}
 \end{figure}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/plan.png}
-\caption{Glow-up plan. Each step shows the person's measurement next to the top-rated average, a personal tip,
-the predicted score after the step, and the share of 300 test faces whose real score rose when it was simulated.}
-\Description{Screenshot of the glow-up plan.}
+\includegraphics[width=0.62\linewidth]{figures/plan.png}
+\caption{Personalized routine (top of the card). Each step has an impact label instead of a number, a personal
+tip, and the share of 300 test faces it helped when simulated.}
+\Description{Screenshot of the personalized routine.}
 \label{fig:plan}
 \end{figure}
 
 \paragraph{Why is this better than just asking ChatGPT or Gemini?}
-A general chatbot asked to ``rate my face'' (i) needs the photo uploaded to a server; (ii) produces a number that
-is not calibrated against human raters and changes from one try to the next; (iii) cannot measure anything, so its
-``canthal tilt'' or ``jaw width'' comments are guesses; and (iv) invents advice whose effect nobody has tested.
-MogScan measures 143 features on-device from a 478-point mesh, scores with models validated at $r=\fusedR$
-against 60 raters, gives the same answer on the same face, and only recommends actions that raised the real score
-on most of 300 test faces. We use generative AI where it is strong (turning measured, tested results into plain
-language and finding products) and not where it is weak (judging a face).
+A general chatbot asked ``how can I look better?'' with a selfie (i) produces advice that changes from one try to
+the next; (ii) cannot measure anything, so its ``canthal tilt'' or ``jaw width'' comments are guesses; (iii)
+invents advice whose effect nobody has tested; and (iv) if asked for an ``after'' picture, freely reshapes the face.
+Ascend Labs measures 143 features on-device from a 478-point mesh with models validated at $r=\fusedR$ against 60
+raters, gives the same answer on the same face, only recommends actions that helped most of 300 test faces, and
+rejects any generated preview whose landmarks moved. We use generative AI where it is strong (plain language,
+products, illustrating a known edit) and not where it is weak (judging a face).
 
 \paragraph{Team.}
 Ben Blair and Cyril Sokolov, two students in the Fall 2026 AI course. As a two-person team we covered
-the whole stack ourselves: the training pipeline and models, the browser app, the generative shopping step, user
+the whole stack ourselves: the training pipeline and models, the browser app, the generative steps, user
 research and the pitch. We are in the 18--25 age group the market is concentrated in, so we can recruit early
 users from our own networks.
 
@@ -242,14 +244,14 @@ release needs a model retrained on licensed or self-collected ratings.
 \small
 \begin{tabularx}{\textwidth}{@{}lXXXXXX@{}}
 \toprule
- & \textbf{Omoggle}~\cite{omoggle2026site,dexerto2026omoggle} & \textbf{UMAX / LooksMax AI}~\cite{plisio2026looksmax,hyscaler2026looksmax} & \textbf{PSL rating apps}~\cite{appstore2026looksmaxpsl,bark2026psl} & \textbf{Qoves Studio}~\cite{switchtools2026qoves} & \textbf{ChatGPT / Gemini (ask directly)} & \textbf{MogScan (ours)} \\
+ & \textbf{Omoggle}~\cite{omoggle2026site,dexerto2026omoggle} & \textbf{UMAX / LooksMax AI}~\cite{plisio2026looksmax,hyscaler2026looksmax} & \textbf{PSL rating apps}~\cite{appstore2026looksmaxpsl,bark2026psl} & \textbf{Qoves Studio}~\cite{switchtools2026qoves} & \textbf{ChatGPT / Gemini (ask directly)} & \textbf{Ascend Labs (ours)} \\
 \midrule
-Input & Live webcam, 1v1 with a stranger & One selfie & One selfie & Uploaded photos & One uploaded photo & Live webcam (multi-face) \textbf{or} photo upload \\
-Output & 0--10 score, win/loss, ELO rank & Overall + sub-scores (jaw, skin, \dots) & PSL score + tier & Written report & Free-text opinion, varies per try & PSL, tier, percentile, 5 pillar sub-scores, \nFeatures{} measured inputs with weights and PSL effect \\
-Explanation & Mentions symmetry, canthal tilt, jaw; none shown per user & Category scores & Category scores & Human-written analysis & Plausible text, nothing measured & Per-feature attribution from a validated, sign-constrained model \\
-Improvement advice & None & Generic tips & Generic tips & Written & Generic, untested & Actions tested on 300 faces, with predicted gain and product picks \\
-Validated vs.\ human raters & Not reported; reportedly sensitive to angle and props & Not reported & Not reported & Not reported & Not reported & Pearson $r=\fusedR$ on a held-out test split \\
-Privacy & Claims on-device & Server upload & Server upload & Server upload & Server upload & On-device; no image ever leaves it \\
+Input & Live webcam, 1v1 with a stranger & One selfie & One selfie & Uploaded photos & One uploaded photo & One selfie or photo, in a guided chat \\
+Output & 0--10 score, win/loss, ELO rank & Overall + sub-scores (jaw, skin, \dots) & PSL score + tier & Written report & Free-text opinion, varies per try & No score: strengths and a personalized routine from \nFeatures{} measured inputs \\
+Explanation & Mentions symmetry, canthal tilt, jaw; none shown per user & Category scores & Category scores & Human-written analysis & Plausible text, nothing measured & Steps tied to the person's measurements by a validated, sign-constrained model \\
+Improvement advice & None & Generic tips & Generic tips & Written & Generic, untested & Actions tested on 300 faces, product picks, landmark-checked AI preview \\
+Validated vs.\ human raters & Not reported; reportedly sensitive to angle and props & Not reported & Not reported & Not reported & Not reported & Internal model: Pearson $r=\fusedR$ on a held-out test split \\
+Privacy & Claims on-device & Server upload & Server upload & Server upload & Server upload & Analysis on-device; photo sent only for the opt-in preview \\
 Price & Free & $\approx$\$4--10 / week & Subscription & $\approx$\$20--200 one-time & Free / \$20 per month & Free (affiliate revenue); Pro \$4.99 / month (planned) \\
 \bottomrule
 \end{tabularx}
@@ -257,16 +259,16 @@ Price & Free & $\approx$\$4--10 / week & Subscription & $\approx$\$20--200 one-t
 
 Omoggle~\cite{omoggle2026site} is the closest live product. It runs a
 468-landmark face mesh in the browser and turns 10-second 1v1 duels into an ELO ladder
-(Molecule \dots\ Chadlite, Chad, Slayer). We deliberately avoid that format: MogScan has no duels, rankings
-or leaderboards. Omoggle's scoring is a black box, and press coverage notes that camera
-angle, distance and props easily change results~\cite{dexerto2026omoggle}. MogScan addresses this with
+(Molecule \dots\ Chadlite, Chad, Slayer). We deliberately avoid that format: Ascend Labs has no duels, rankings,
+leaderboards or scores. Omoggle's scoring is a black box, and press coverage notes that camera
+angle, distance and props easily change results~\cite{dexerto2026omoggle}. Our engine addresses this with
 \emph{pose gating} and \emph{frontalization} (\S\ref{sec:frontal}). The selfie apps (Umax, LooksMax AI,
 and dozens of PSL raters) show strong demand, but they put results behind paywalls and upload
 photos~\cite{plisio2026looksmax,hyscaler2026looksmax,appstore2026looksmaxpsl}. A parental-monitoring review
 rates PSL apps 18+ and warns about obsessive checking~\cite{bark2026psl}; we take that seriously in
 \S\ref{sec:ethics}. Qoves Studio sells human-written facial-aesthetics reports at a much higher price
 point~\cite{switchtools2026qoves}. Finally, anyone can upload a selfie to a general-purpose chatbot and ask
-for a rating. That is MogScan's most important alternative, and the YC answers above explain why we do not
+for advice. That is our most important alternative, and the YC answers above explain why we do not
 think it is a substitute.
 
 \subsection{Research}
@@ -362,10 +364,17 @@ hand-picked ``ideal'' ranges for each ratio. Four findings during development re
         matrix. It rejected a frontal face near the edge of a multi-person frame, because the matrix includes
         the off-axis viewing angle. We now gate on the apparent pose from frontalization, which is what the
         metrics actually depend on.
+  \item \textbf{A score is the wrong output.} Our first consumer version showed a professional 1--10 score with
+        neutral bands and a region-by-region breakdown (``this area is costing you some points''). Reading it
+        ourselves, we found it harsh even when worded carefully. Nobody needs a number to act on a plan. We removed
+        every score, percentile and flaw from the product. The model now only decides what to recommend and in what
+        order, weak measurements are only ever mentioned through the action that improves them, and a measurement is
+        never called a strength while a step targets it.
 \end{enumerate}
-For the interface we chose a browser app over a native OpenCV window. A browser tab runs on any laptop
-with any USB camera, can be shared as a link, and keeps everything on-device.
-Live cards update five times per second, while the overlay is drawn on every frame.
+For the interface we chose a browser app over a native app or OpenCV window. A browser tab runs on any phone or
+laptop, can be shared as a link, and keeps the analysis on-device. We first built a live multi-person webcam
+interface; the product became a one-person, chat-style consultation on a phone, because that is where people take
+selfies and where a private, step-by-step conversation feels natural. The live view remains as our research view.
 
 \subsection{Landmarks, tracking and pose gating}
 MediaPipe FaceLandmarker runs in \texttt{VIDEO} mode on the GPU delegate, falling back to CPU, with up to
@@ -487,7 +496,7 @@ covers the middle (3.75--4.5), HTN is roughly the top 31\%, Chadlite the top 10\
 2.3\% ($\ge6$). The detected sex chooses the geometric model and the tier names, and users can correct it by
 clicking the sex badge on their card.
 
-\subsection{Glow-up plan}
+\subsection{The routine: measured, not guessed}
 \label{sec:glowup}
 The plan suggests non-surgical actions and predicts the score after each one. A prediction is only useful if
 doing the action really moves the score the app shows, so we \emph{measured} it. For \glowN{} held-out test faces
@@ -497,7 +506,7 @@ complete app pipeline (MediaPipe landmarks and blendshapes, all features, the CN
 with the unedited photo (Table~\ref{tab:glowup}).
 
 \begin{table}[t]
-\caption{Effect of simulated actions on the full MogScan score for \glowN{} held-out test faces: share of faces
+\caption{Effect of simulated actions on the full model's score for \glowN{} held-out test faces: share of faces
 whose score rose, and mean change in PSL.}
 \label{tab:glowup}
 \footnotesize
@@ -521,27 +530,30 @@ $\Delta_{\text{geo}}$ is the feature model's response when the measured average 
 person's own values. Each suggestion also lists the person's measurements that the action moves toward the
 top-rated average, and a tip specific to the worst of them. Fat loss, haircuts and expression cannot be
 simulated on a photo, so they appear separately, without a prediction, and only when the person's measurements
-point to them. Structural weaknesses (for example nose width) are named as not covered, because the plan never
-suggests surgery, injectables or UV tanning.
+point to them. Structural measurements (for example nose width) are never mentioned in the product, because no
+recommended action changes them and the plan never suggests surgery, injectables or UV tanning. In the product the
+predicted gain is not shown as a number: it orders the routine and sets the impact label (High $\ge0.12$, Medium
+$\ge0.05$ PSL, otherwise ``Small boost'').
 
-\subsection{Generative AI: Shop this plan}
+\subsection{Generative AI: product picks}
 \label{sec:shop}
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/shop.png}
-\caption{\emph{Shop this plan}. Each tested plan step gets a short explanation tied to the person's numbers and
-1--3 product types linked to Amazon search with our Associates tag, plus the affiliate disclosure.}
-\Description{Screenshot of the Shop this plan panel.}
+\includegraphics[width=0.62\linewidth]{figures/shop.png}
+\caption{Product picks (top of the card). Each routine step gets a short, encouraging explanation and 1--3
+product types linked to Amazon search with our Associates tag, plus the affiliate disclosure.}
+\Description{Screenshot of the product picks.}
 \label{fig:shop}
 \end{figure}
-The glow-up plan tells people \emph{what} to do; the natural next question is ``what should I buy?''. Below the
-plan, an opt-in \emph{Shop this plan} button (Figure~\ref{fig:shop}) calls a Vercel serverless function
-(\texttt{app/api/plan.ts}). The request holds only the plan's action identifiers and titles, the person's sex
-and PSL, and for each action up to three measurements (label, the person's value, the top-rated value), for
-example ``Brow contrast: you 0.12, top-rated 0.25''. No image, landmark or pixel statistic is sent. The function
-prompts Gemini (\texttt{gemini-3.5-flash-lite} by default, configurable) to write, for each action, one or two
-sentences linking the action to those numbers and to choose 1--3 \emph{generic} product types (no brands) with
-a short Amazon search query, using Gemini's JSON mode with a response schema. The prompt restricts it to
+The routine tells people \emph{what} to do; the natural next question is ``what should I buy?''. After the
+routine, an opt-in \emph{Show products picked for me} button (Figure~\ref{fig:shop}) calls a Vercel serverless
+function (\texttt{app/api/plan.ts}). The request holds only the routine's action identifiers and titles, the
+calibration sex, and for each action up to three of the person's measurements (label and value). No score, no
+comparison with top-rated faces, and no image, landmark or pixel statistic is sent. The function prompts Gemini
+(\texttt{gemini-3.5-flash-lite} by default, configurable) to write, for each action, one or two warm sentences on
+what the step will enhance, and to choose 1--3 \emph{generic} product types (no brands) with a short Amazon search
+query, using Gemini's JSON mode with a response schema. The prompt forbids describing any flaw, weakness or gap,
+comparing the person with others, or mentioning scores or attractiveness. It also restricts Gemini to
 over-the-counter cosmetics, skincare and grooming tools and forbids medication, supplements, diet products,
 injectables, hair-loss drugs, skin bleaching and surgery.
 
@@ -554,16 +566,41 @@ shows the Amazon Associates and FTC disclosure~\cite{ftc2023endorsement}. Search
 cannot know what is in stock today, while a search always returns current, in-stock, reviewed products. Unit
 tests cover the validator, the link builder, request parsing and the Gemini call (with a mocked network).
 
+\subsection{Generative AI: an honest ``after'' preview}
+\label{sec:preview}
+People asked to \emph{see} what a routine would do. Image models can now edit a photo realistically, but they are
+also happy to slim a jaw or enlarge the eyes, which would advertise results no routine can deliver. We therefore
+treat the preview as an illustration of known edits, with three safeguards. (1) \textbf{Only routine steps.} After
+the routine, an opt-in \emph{Show my preview} button sends a 768-pixel JPEG of the photo and the routine's step
+identifiers to a serverless function (\texttt{app/api/preview.ts}). Only steps that are visible in a photo are
+allowed: skincare, redness, under-eyes, warmth, contour, brows, lash line, lip tint, facial hair, haircut and eye
+brightness. Fat loss and expression are never previewed. Each allowed step maps to a fixed, subtle description
+(e.g.\ ``eyebrows filled in with a brow pencil or tinted gel: a little darker and fuller, same shape and position''),
+and the prompt to Gemini's image model forbids changing face shape, bone structure, feature size or position,
+weight, age, ethnicity, pose, lighting or background. (2) \textbf{A landmark check.} Prompts are not guarantees, so
+the browser re-runs the on-device landmarker on the generated image, aligns its 478 landmarks to the original's
+with a similarity transform (translation, rotation, scale), and measures how far each point moved. If the
+98th-percentile movement exceeds 0.012 inter-pupil distances, the preview is discarded and the person is told the
+AI changed more than the routine would. We set this threshold with the real landmarker on a demo face: blur and
+colour retouching (what makeup and skincare look like) moved landmarks by 0.003, while squeezing the lower face
+by 5\% gave 0.015 and enlarging the eyes by 8\% gave 0.018, so both of those are rejected. A high percentile rather
+than an average keeps a local change from hiding among hundreds of untouched points. (3) \textbf{Labelling.} The
+before/after card names the steps shown and says it is an illustration, not a guarantee, and that real results
+take weeks. The photo is sent only when the person taps the button, after a message saying it goes to Google's
+Gemini, and we do not store it. The image model is configurable (\texttt{GEMINI\_IMAGE\_MODEL}). Unit tests cover
+request parsing, the prompt, the Gemini call (mocked), and the drift measure on synthetic faces, including that a
+5\% jaw slim is rejected.
+
 \subsection{Interface and privacy}
-The app is built with React and TypeScript on Vite. The toolbar has only two inputs: a camera picker for the
-live feed and an Upload photo button. The video is drawn on one canvas with a deliberately light overlay: thin corner marks, a
-scan-progress line, and one small label with the PSL and tier. The side card shows the score, four pillar
-bars and three strengths and three things to improve; the full measurement list and the model weights are
-one click away rather than on screen by default. All model files and wasm
-runtimes are served from the app itself, so it also works offline on demo day. No frame or uploaded photo is
-ever sent over the network; the only network request with user data is the opt-in shopping call, which
-contains a handful of numbers. In study builds (\texttt{?study}), Record saves a log file locally. Record logs \emph{numbers only} (per-person PSL, model
-outputs, yaw, fps). An opening screen asks for confirmation that everyone in frame is 18+ and has consented.
+The app is built with React and TypeScript on Vite. The product is a mobile-first chat: grey received bubbles,
+answer pills instead of a keyboard, typing indicators, and cards for the examination, strengths, each area of the
+face, the routine, the preview and the products. During the examination the photo is shown with the 478-point mesh
+and a scan line while the engine runs. All model files and wasm runtimes are served from the app itself. The
+analysis never sends the photo anywhere; the only network requests with user data are the two opt-in steps: product
+picks (a few step names and measurements) and the AI preview (a downscaled photo, sent to Gemini and not stored by us).
+An opening question confirms the person is 18+. The research view (\texttt{?classic}, and \texttt{?study} with a
+Record button that saves a numbers-only log locally) keeps the original live, multi-person interface with visible
+scores for evaluation.
 
 \subsection{Replicating the system}
 The product is live at \liveURL. All code is in our repository, \repoURL. \texttt{README.md} lists the nine commands that rebuild every model and
@@ -659,7 +696,7 @@ across sexes). Several community rules do \emph{not} hold up for these raters:
 \end{itemize}
 A longer chin relative to the philtrum ($r\approx0.19$) and wider-set eyes ($r\approx0.19$) agree with
 community advice. These results describe one dataset and one rater panel, and East Asian beauty norms may favour
-V-shaped faces. Still, they show why MogScan displays the \emph{data-derived} target next to the community range
+V-shaped faces. Still, they show why our recommendations follow the \emph{data-derived} target
 instead of repeating forum rules, and why pose control is necessary for any measurement-based rating.
 
 \begin{figure}[t]
@@ -696,26 +733,26 @@ item of future work.
 \ifdefined\studyPending
 The user study is in progress; we report its design here and will report only collected data.
 \textbf{Participants:} 8--15 adults (18+), recruited from classmates, dorm and club members, one at a time,
-about 10 minutes each, after a read-aloud consent script. \textbf{Procedure:} (1) a live scan, holding still and
-then turning the head slowly to test pose gating, while a study build records an anonymized, numbers-only
-session log; (2) uploading a front-facing photo of themselves and comparing the two results; (3) opening the
-glow-up plan and \emph{Shop this plan}; (4) a short survey; (5) a debrief that the score reflects one dataset's
-biases, not their worth. \textbf{Measures:} the System Usability Scale~\cite{brooke1996sus}; Net Promoter
-Score~\cite{reichheld2003one}; 5-point agreement that the score felt accurate, that the feature list, pillar
-sub-scores and glow-up plan were useful, that on-device processing made them more comfortable, and that MogScan
-made them feel \emph{worse} about their appearance (a wellbeing check); willingness to pay; and open-ended
-feedback. From the logs we measure frame rate and how much a person's score varies over a session.
+about 10 minutes each, after a read-aloud consent script. \textbf{Procedure:} (1) the full consultation on
+their own phone with a selfie or a photo of themselves; (2) optionally, the AI preview and the product picks;
+(3) a short survey; (4) a debrief that the recommendations come from one dataset's raters and are suggestions,
+not a judgement. \textbf{Measures:} the System Usability Scale~\cite{brooke1996sus}; Net Promoter
+Score~\cite{reichheld2003one}; 5-point agreement that the routine felt made for their face, that they understood
+why each step was recommended, that the strengths felt accurate, that the tone felt encouraging rather than
+judgmental, that the AI preview looked realistic and still like them, that they would try the routine and buy a
+product, that they were comfortable with how their photo was handled, and that Ascend Labs made them feel
+\emph{worse} about their appearance (a wellbeing check); willingness to pay; and open-ended feedback.
 \textbf{Analysis:} scripts in \texttt{study/} turn the survey export and logs into every number and figure in
 this section, so no result is typed by hand.
 \else
 We ran \studyN\ adult participants one at a time (protocol in \texttt{study/protocol.md}). Each
-person did a live scan, then uploaded a photo of themselves, then filled out a survey. Usability was \textbf{SUS
+person went through the consultation on their own phone, then filled out a survey. Usability was \textbf{SUS
 \susMean} ($SD=\susSD$)~\cite{brooke1996sus}, and the Net Promoter Score~\cite{reichheld2003one} was \textbf{\npsScore}.
-\agreeAcc\% agreed that the score felt accurate, \agreeFeatures\% that the feature list was useful,
-\agreePillars\% that the pillar sub-scores were useful, \agreePlan\% that they would actually try the glow-up
-plan, \agreeShop\% that they would buy at least one product from \emph{Shop this plan}, and \agreePrivacy\% that
-on-device processing made them more comfortable. \payPct\% would pay for an extended version. As a wellbeing check, \agreeFeelbad\% agreed that
-MogScan made them feel worse about their appearance (Figure~\ref{fig:likert}).
+\agreeTailored\% agreed that the routine felt made for their face, \agreeTone\% that the tone felt encouraging
+rather than judgmental, \agreeStrengths\% that the strengths felt accurate, \agreePlan\% that they would actually try
+the routine, \agreeShop\% that they would buy at least one of the products picked for them, and \agreePrivacy\% that
+they were comfortable with how their photo was handled. \payPct\% would pay for an extended version. As a wellbeing
+check, \agreeFeelbad\% agreed that Ascend Labs made them feel worse about their appearance (Figure~\ref{fig:likert}).
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/survey_likert.pdf}
@@ -731,7 +768,7 @@ In our own development testing (Chrome on an Apple-silicon MacBook,
 photo mode, one face) the full pipeline ran at about 27--36 frames per second. Because the score locks after
 a two-second scan, it does not change while the person stays in view. Searching a 4000$\times$3000 group photo of
 100 faces with tiled detection took about 5\,s, and 98 of the 100 faces were scored (two were turned beyond the
-pose limit). Session logs from the study will add median frame rate and score stability across devices.
+pose limit). In the consultation, a single photo is examined in about two seconds on a laptop.
 \else
 Across \logSessions\ recorded sessions (\logTracks\ person-tracks), the median frame rate was
 \fpsMedian\,fps, and the median standard deviation of a person's PSL over a track was \pslStd\ points.
@@ -743,10 +780,14 @@ Across \logSessions\ recorded sessions (\logTracks\ person-tracks), the median f
 Rating faces can hurt people. Parental-safety reviewers rate PSL apps 18+ and warn that they can reinforce
 body dissatisfaction~\cite{bark2026psl}. Our mitigations:
 \begin{itemize}[leftmargin=*,nosep]
-  \item an 18+ and consent screen;
-  \item on-device processing with no storage;
+  \item \textbf{no score and no flaws}: the product shows strengths and actions only; unfixable measurements
+        are never mentioned, and unit tests check that the wording never mentions scores, points or weaknesses;
+  \item an 18+ question before anything else;
+  \item on-device analysis with no storage; the photo leaves the device only for the opt-in preview, with a
+        message saying so first;
   \item no competitive features: no rankings, duels or leaderboards between people;
-  \item honest framing in the app (``a model's estimate of how one panel judged faces, not your worth'');
+  \item an AI preview that can only show the routine's own steps and is discarded if the face's landmarks move,
+        so it cannot promise a different face;
   \item a wellbeing item in our survey;
   \item no surgery, injectables, drugs, supplements or UV tanning in the plan or in any product pick, enforced
         in the prompt \emph{and} by a validator;
@@ -755,13 +796,15 @@ body dissatisfaction~\cite{bark2026psl}. Our mitigations:
         data does not support; the disclosure is always shown.
 \end{itemize}
 \paragraph{What happens when the AI is wrong?} Every stage can fail, and the product is designed for it.
-\emph{Detection or pose:} faces turned beyond the gate are not scored at all (``turned away'') rather than scored
-badly. \emph{Score:} the PSL is shown with its tier and percentile, and our test error is about \pslMAE\ PSL
-points (tier exact in \tierExact\%, within one tier in \tierWithinOne\%), so a score is an estimate, never
-a verdict; a Rescan button and the full measurement list let users see what drove it. \emph{Sex detection:} one
-click corrects it. \emph{Glow-up predictions:} they are labelled as predictions with the share of test faces they
-worked for, and users are told to rescan in the same light to see their real result. \emph{Gemini:} if it
-hallucinates an action, recommends something unsafe or fails, the validator drops it and curated picks are shown.
+\emph{Detection or pose:} a face turned too far is not analyzed; the person is asked to retake the photo.
+\emph{Model:} our test error is about \pslMAE\ PSL points (tier exact in \tierExact\%, within one tier in
+\tierWithinOne\%). Because no score is shown, an error shows up as a less relevant recommendation, not as a wrong
+verdict about someone's looks; every recommended step is cosmetic and low-risk. \emph{Sex calibration:} the person
+chooses it. \emph{Routine predictions:} each step shows the share of test faces it helped, and users are told to
+retake the photo in the same light to update their routine. \emph{Gemini text:} if it hallucinates an action,
+recommends something unsafe or fails, the validator drops it and curated picks are shown. \emph{Gemini images:}
+if the preview reshapes the face, the landmark check rejects it; if it fails, the person is told and the routine
+is unchanged.
 \emph{Out-of-distribution users:} the opening screen states the dataset's limits.
 Technical limitations:
 \begin{itemize}[leftmargin=*,nosep]
@@ -778,10 +821,11 @@ Commercial use would require licensed training data.
 \textbf{Biggest surprise:} popular looksmax rules often fail against real ratings. Canthal tilt has no measurable
 effect once head pose is removed, and cheekbone contour, lip colour, under-eye brightening and stubble
 \emph{lowered} the score on average when simulated. \textbf{Biggest change:} we started with an Omoggle-style
-live rater and moved to a private, explained, scan-then-lock product: a constantly updating score was hard to
-trust in testing, so the score now locks after two seconds; unexplained numbers felt arbitrary, so every weight is
-visible; and a score alone leaves the obvious question, ``so what do I do?'', unanswered, which led to the measured glow-up
-plan and then to \emph{Shop this plan}. \textbf{Biggest remaining uncertainty:} whether people come back. We
+live rater and ended with a product that shows no score at all. Each step followed from the last: a constantly
+updating score was hard to trust, so it locked; unexplained numbers felt arbitrary, so every weight became
+visible; a score alone left the question ``so what do I do?'', which led to the measured plan and products; and
+once the plan existed, the score itself was the harshest and least useful part, so we removed it and kept the
+model as the engine behind the plan. \textbf{Biggest remaining uncertainty:} whether people come back. We
 have not yet shown retention, or that affiliate conversion is high enough to sustain the business; the user study
 and the first month of live traffic are designed to answer that.
 
@@ -791,7 +835,7 @@ and the first month of live traffic are designed to answer that.
         and publish subgroup error before any commercial launch.
   \item \textbf{Side-profile scan:} gonial angle, chin projection and the Ricketts E-line need a profile view. Prompt users to turn
         their head and fuse the measurements.
-  \item \textbf{Progress tracking:} longitudinal, pose-normalized rescans that check whether the glow-up plan's
+  \item \textbf{Progress tracking:} longitudinal, pose-normalized rescans that check whether the routine's
         predicted gains actually happen, so the plan can be recalibrated on real before/after data.
   \item \textbf{Body and presentation:} a pose model and full-body ratings would let us add the physique,
         shoulder-width and clothing factors that some looksmax checklists include.
@@ -802,12 +846,12 @@ and the first month of live traffic are designed to answer that.
 \end{itemize}
 
 \section{Final Reflection}
-MogScan is worth building because demand for face rating is large and already being met badly: by competitions
-between strangers, by paywalled numbers no one has checked, and by uploads of people's faces. We show that a
-private, validated and explained alternative fits in a browser tab. Generative AI made two things possible that
-were not practical before: turning 143 measurements and a tested plan into a few sentences a person actually
-understands, and connecting those sentences to products, which gives us a business model aligned with helping
-people. What is still weak: the training data covers two ethnic groups and one rater panel; it is licensed for
+Ascend Labs is worth building because demand for face rating is large and already being met badly: by
+competitions between strangers, by paywalled numbers no one has checked, and by lists of flaws. We show that the
+same validated model can sit behind a kinder product that only tells people what is working and what to do.
+Generative AI made three things possible that were not practical before: turning 143 measurements and a tested
+plan into a few encouraging sentences, connecting them to products, which gives us a business model aligned with
+helping people, and showing a realistic preview of the plan, kept honest by the on-device landmark check. What is still weak: the training data covers two ethnic groups and one rater panel; it is licensed for
 research only; and we do not yet have usage or retention evidence. Those, not the model, are the next month's work.
 
 \paragraph{Image credits.} Demo faces are AI-generated images of people who do not exist, released into the public

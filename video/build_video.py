@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Build the narrated MogScan demo video (video/mogscan_demo.mp4) from the slides and app screenshots.
+"""Build the narrated Ascend Labs demo video (video/ascendlabs_demo.mp4) from the slides and app screenshots.
 
 Each segment is one still frame (a slide page or a real app screenshot in video/frames/) with a slow zoom
 toward the part being discussed, and a macOS text-to-speech narration. The segment lasts as long as its
 narration. Requires: macOS `say`, ffmpeg, pdftoppm (poppler), and slides/slides.pdf already built.
 
-    python3 video/build_video.py            # writes video/mogscan_demo.mp4
+    python3 video/build_video.py            # writes video/ascendlabs_demo.mp4
     VOICE="Samantha" RATE=182 python3 video/build_video.py
 
 To swap in a live-camera clip, record it and put it in video/clips/; see script.md.
@@ -26,85 +26,78 @@ W, H, FPS = 1920, 1080, 30
 # (frame, focus x, focus y, max zoom, narration). Frames: "slide:N" (page N of slides.pdf) or a file in frames/.
 SEGMENTS = [
     ("slide:1", .5, .5, 1.04,
-     "This is MogScan: real-time, multi-person, explainable face rating that runs entirely in your browser. "
-     "We're Ben Blair and Cyril Sokolov, and this is our startup-track final project."),
+     "This is Ascend Labs: one selfie in, a personalized grooming and skincare routine out, with no score and no "
+     "list of flaws. We're Ben Blair and Cyril Sokolov, and this is our startup-track final project."),
     ("slide:2", .5, .4, 1.04,
      "Face rating is one of the most downloaded categories of consumer A.I. Umax alone passed seven million downloads, "
      "and in 2026 the webcam game Omoggle went viral on Twitch. But every product we looked at has the same problems. "
      "It turns your face into a competition, or a few vague categories. It gives a number without a reason you can check. "
-     "It uploads your face to a server. And none of them show that their score matches what real people think."),
-    ("app_01_gate.jpg", .5, .45, 1.10,
-     "MogScan starts with an honest promise. Scanning runs on your device, and no image is ever uploaded or stored. "
-     "It's for adults only. And the score is a model's estimate of how one panel of raters judged faces, "
-     "not a measure of your worth."),
-    ("app_03_card.jpg", .9, .25, 1.18,
-     "Here's a scan. You can use a live U.S.B. webcam, or upload a photo. The demo faces in this video are A.I.-generated "
-     "people who don't exist. MogScan finds the face, waits until it's facing the camera, scans for about two seconds, "
-     "then locks the score so it doesn't jitter. You get a P.S.L. score from one to eight, a tier and a percentile, "
-     "four pillar sub-scores: harmony, dimorphism, angularity and softmax, and your top three strengths, "
-     "and the three things costing you the most points."),
-    ("app_07_weights.jpg", .92, .6, 1.25,
-     "Nothing is hidden. One click shows all 143 measurements, from canthal tilt and facial width-to-height ratio "
-     "to skin texture and jawline shadow. Each one sits next to the average of top-rated faces, "
-     "with the model's weight, and exactly how many points it adds or removes."),
-    ("app_02_group.jpg", .4, .45, 1.08,
-     "It handles groups too. Every face in the camera view, or in a photo, gets its own scan and its own card. "
-     "There are deliberately no battles, rankings, or leaderboards."),
-    ("app_04_plan.jpg", .92, .55, 1.25,
-     "The question everyone has next is: so what do I do? The glow-up plan answers it with non-surgical actions, "
-     "picked from your own weak measurements. Each one shows a predicted score, and those predictions are measured, "
-     "not guessed. We simulated every action as a photo edit on three hundred held-out faces, and ran them through "
-     "the full pipeline. Popular tips like cheekbone contour and stubble actually lowered the score on average, "
-     "so the app never suggests them."),
-    ("app_05_shop1.jpg", .92, .6, 1.25,
-     "This is where generative A.I. comes in. Press Shop this plan, and our server sends Gemini only the plan and a "
-     "few of your numbers, never your photo. Gemini explains each step in plain language tied to your measurements, "
-     "and picks the product types that fit. Those become Amazon links with our affiliate tag. A validator drops "
-     "anything unsafe, like supplements, drugs or surgery. And if Gemini is unavailable, you still get curated picks."),
-    ("app_06_shop2.jpg", .92, .5, 1.22,
-     "This is also our business model. We earn a commission when someone buys what their plan recommends. "
-     "So we make money by helping people act on the plan, not by keeping them anxious behind a weekly paywall."),
+     "None of them show that their score matches what real people think. And they hand you a number and a list of flaws."),
+    ("slide:3", .5, .4, 1.05,
+     "Ascend Labs does the opposite. It tells you what's already working for you, and what you can do, and nothing else."),
+    ("al_01_start.jpg", .5, .45, 1.06,
+     "It works like a short consultation in a chat. You confirm you're eighteen or older, pick what you'd like help "
+     "with, and take a selfie. The demo faces in this video are A.I.-generated people who don't exist. The analysis "
+     "runs on your phone: it maps 478 points on your face and takes 143 measurements."),
+    ("al_02_strengths.jpg", .5, .35, 1.10,
+     "First you see what's working for you, in plain words. Then it walks through your face area by area. Strengths "
+     "get a check mark. A weaker measurement only ever appears as the step that improves it, and things no routine can "
+     "change, like bone structure, are never mentioned at all."),
+    ("al_03_routine.jpg", .5, .4, 1.10,
+     "Then your personalized routine, most impactful first. Each step was tested: we simulated it as a photo edit on "
+     "three hundred held-out faces and ran them through the full model. Popular tips like cheekbone contour and stubble "
+     "didn't help on average, so the app never suggests them. Instead of numbers, each step gets an impact label and "
+     "the share of test faces it helped."),
+    ("slide:5", .75, .55, 1.06,
+     "This is where generative A.I. comes in, twice. First, an optional preview: Gemini's image model applies only "
+     "your routine's steps to your photo. Image models like to slim jaws and enlarge eyes, so we re-measure the 478 "
+     "landmarks on your phone and throw the preview away if your face moved. In our tests, a five percent jaw slim "
+     "was rejected. Second, product picks."),
+    ("al_04_shop.jpg", .5, .4, 1.10,
+     "Gemini gets only the step names and a few measurements, writes an encouraging note for each step, and picks "
+     "product types that become Amazon links with our affiliate tag. A validator drops anything unsafe, like supplements, "
+     "drugs or surgery, and if Gemini is unavailable you still get curated picks. That's also our business model: we "
+     "earn when someone buys what their routine recommends, not by keeping them anxious behind a weekly paywall."),
     ("slide:6", .5, .35, 1.06,
-     "Under the hood, MediaPipe finds 478 landmarks per face. We remove head turn with Procrustes frontalization, "
-     "because before that, our symmetry metric was mostly measuring head yaw. We compute 143 features, and score them "
-     "with a sign-constrained ridge model, so the explanations can't contradict the data. A MobileNet C.N.N. runs in "
-     "the browser with O.N.N.X. Runtime, and we fuse the two into the P.S.L. score."),
+     "Under the hood, MediaPipe finds 478 landmarks. We remove head turn with Procrustes frontalization, because before "
+     "that, our symmetry metric was mostly measuring head yaw. We compute 143 features and score them with a "
+     "sign-constrained ridge model, so the explanations can't contradict the data, and fuse it with a MobileNet C.N.N. "
+     "running in the browser. That score is never shown. It only decides what to recommend."),
     ("slide:7", .3, .45, 1.06,
-     "Does it agree with real people? On the SCUT F.B.P. 5500 benchmark, rated by sixty people, our fused model "
+     "Is the engine grounded in real judgements? On the SCUT F.B.P. 5500 benchmark, rated by sixty people, our fused model "
      "reaches a correlation of 0.92 on held-out faces. That's above the dataset paper's ResNeXt baseline of 0.88, "
-     "while running live in a browser tab. The average error is about 0.3 P.S.L. points."),
+     "while running in a browser tab."),
     ("slide:8", .7, .4, 1.06,
      "We also tested the community's rules. Canthal tilt, the most famous looksmax metric, has no measurable effect "
      "once head pose is removed. More open eyes, not hooded hunter eyes, were rated higher, and narrower V-shaped jaws "
-     "beat wide square ones. That's why MogScan shows the data-derived target next to the community's."),
+     "beat wide square ones. So our routine follows the data, not forum rules."),
     ("slide:9", .5, .4, 1.05,
      "Error and bias are similar across the four groups in the data. But the dataset only contains Asian and "
      "Caucasian faces, so results for everyone else are unvalidated. Diverse, licensed data is our first priority "
      "before any commercial launch."),
     ("slide:10", .5, .35, 1.05,
-     "Where are we today? The product is live, and anyone can try it. Accuracy is validated against human raters, "
-     "and every glow-up action was tested on three hundred faces. Our user study is in progress. It measures "
-     "usability, whether people would try the plan and buy a product, willingness to pay, and a wellbeing check. "
-     "We'll only report numbers we've actually collected."),
+     "Where are we today? The product is live, and anyone can try it. The engine is validated against human raters, "
+     "and every routine step was tested on three hundred faces. Our user study is in progress. It measures usability, "
+     "whether the routine feels made for you and the tone encouraging, whether people would try it and buy a product, "
+     "and a wellbeing check. We'll only report numbers we've actually collected."),
     ("slide:11", .5, .4, 1.05,
-     "Compared with Omoggle, Umax and the P.S.L. apps, MogScan is the only one that measures each feature, validates "
-     "against human raters, tests its advice, and keeps your photo on your device. And why not just ask ChatGPT? "
-     "A chatbot needs your photo, can't measure anything, gives a different number each try, and its advice is "
-     "untested. We use generative A.I. only where it's strong."),
+     "Compared with Omoggle, Umax and the P.S.L. apps, Ascend Labs is the only one with no score and no flaws, "
+     "validated against human raters, with tested advice and an honest preview. And why not just ask ChatGPT? It can't "
+     "measure anything, its advice changes each try and is untested, and its after pictures change your face."),
     ("slide:12", .5, .4, 1.05,
-     "The web app is free, and it's our acquisition channel. Affiliate commerce is live now, and MogScan Pro, at "
-     "four ninety-nine a month, will add history, progress tracking and a side-profile scan. Scanning runs on the "
-     "user's device, so our costs stay close to zero."),
+     "The web app is free, and it's our acquisition channel. Affiliate commerce is live now, and Ascend Labs Pro, at "
+     "four ninety-nine a month, will add history, progress tracking and a side-profile scan. Analysis runs on the "
+     "user's device, so our costs stay low."),
     ("slide:13", .5, .4, 1.05,
-     "Rating faces can hurt people, so we built in safeguards: an eighteen-plus consent screen, no image uploads, "
-     "no competitive features, no surgery, drugs or supplements in any recommendation, and a wellbeing question "
-     "in our study."),
+     "Rating faces can hurt people, so the product is built around that: no score and no flaws, an eighteen-plus "
+     "question first, analysis on your device, a preview that can't change your face, no surgery, drugs or supplements "
+     "in any recommendation, and a wellbeing question in our study."),
     ("slide:14", .75, .45, 1.05,
-     "Next: a diverse, licensed rating dataset, a side-profile scan, progress tracking against the plan, and live "
-     "prices through Amazon's product A.P.I. Try MogScan yourself at mogscan dash app dot vercel dot app, "
+     "Next: a diverse, licensed rating dataset, a side-profile scan, progress tracking against your routine, and live "
+     "prices through Amazon's product A.P.I. Try Ascend Labs yourself at ascend labs dash app dot vercel dot app, "
      "or scan the QR code on screen."),
     ("slide:15", .5, .5, 1.04,
-     "Thanks for watching. MogScan: know where you stand, why, and what to do about it."),
+     "Thanks for watching. Ascend Labs: what's working for you, and what to do next."),
 ]
 
 
@@ -160,7 +153,7 @@ def main():
         print(f"{i:2d}/{len(SEGMENTS)} {frame:20s} {dur:5.1f}s  (total {total / 60:.1f} min)")
     lst = BUILD / "list.txt"
     lst.write_text("".join(f"file '{p.name}'\n" for p in parts))
-    final = HERE / "mogscan_demo.mp4"
+    final = HERE / "ascendlabs_demo.mp4"
     run("ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", "-movflags", "+faststart", str(final))
     print(f"wrote {final} ({duration(final) / 60:.2f} min)")
 
